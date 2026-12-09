@@ -42,6 +42,7 @@ import {
 } from "@/src/data/students";
 
 import { useEnrollmentCertificates } from "@/src/hooks/students/useStudentQueries";
+import Spinner from "@/src/utils/Spinner/Spinner";
 
 /**
  * StudentModals.jsx
@@ -61,6 +62,7 @@ function Modal({
   size = "md",
   onClose,
   closeOnBackdrop = true,
+  busy = false,
   footer,
   children,
 }) {
@@ -68,8 +70,9 @@ function Modal({
   const closeRef = useRef(onClose);
   const titleId = useId();
 
+  // While a request is running the dialog can't be dismissed (Esc, backdrop, X).
   useEffect(() => {
-    closeRef.current = onClose;
+    closeRef.current = busy ? () => {} : onClose;
   });
 
   useEffect(() => {
@@ -105,7 +108,7 @@ function Modal({
     <div
       className="sm-overlay"
       onMouseDown={(e) => {
-        if (closeOnBackdrop && e.target === e.currentTarget) onClose();
+        if (closeOnBackdrop && !busy && e.target === e.currentTarget) onClose();
       }}
     >
       <div
@@ -127,6 +130,7 @@ function Modal({
             type="button"
             className="sm-dialog__close"
             onClick={onClose}
+            disabled={busy}
             aria-label="Close dialog"
           >
             <X size={20} aria-hidden="true" />
@@ -142,6 +146,8 @@ function Modal({
 function Btn({
   variant = "primary",
   icon: Icon,
+  loading = false,
+  disabled = false,
   children,
   className = "",
   ...props
@@ -150,9 +156,15 @@ function Btn({
     <button
       type="button"
       className={`sm-btn sm-btn--${variant} ${className}`.trim()}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
-      {Icon && <Icon size={17} aria-hidden="true" />}
+      {loading ? (
+        <Spinner size={17} />
+      ) : (
+        Icon && <Icon size={17} aria-hidden="true" />
+      )}
       {children}
     </button>
   );
@@ -212,20 +224,33 @@ export function ConfirmDialog({
   const Icon = tone === "danger" ? TriangleAlert : Info;
   const shown = items.slice(0, 5);
   const extra = items.length - shown.length;
+  const [pending, setPending] = useState(false);
+
+  async function handleConfirm() {
+    if (pending) return;
+    setPending(true);
+    try {
+      await onConfirm();
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <Modal
       size="sm"
       title={title}
       onClose={onCancel}
+      busy={pending}
       footer={
         <>
-          <Btn variant="secondary" onClick={onCancel}>
+          <Btn variant="secondary" onClick={onCancel} disabled={pending}>
             Cancel
           </Btn>
           <Btn
             variant={tone === "danger" ? "danger" : "primary"}
-            onClick={onConfirm}
+            onClick={handleConfirm}
+            loading={pending}
           >
             {confirmLabel}
           </Btn>
@@ -261,18 +286,25 @@ export function CompleteDialog({ students, onConfirm, onCancel }) {
     single?.finalScore != null ? String(single.finalScore) : "",
   );
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function submit() {
+  async function submit() {
+    if (pending) return;
+    let options = {};
     if (single && score.trim() !== "") {
       const n = Number(score);
       if (!Number.isFinite(n) || n < 0 || n > 100) {
         setError("Enter a score from 0 to 100, or leave it empty.");
         return;
       }
-      onConfirm({ finalScore: n });
-      return;
+      options = { finalScore: n };
     }
-    onConfirm({});
+    setPending(true);
+    try {
+      await onConfirm(options);
+    } finally {
+      setPending(false);
+    }
   }
 
   const lowAttendance = students.filter(
@@ -288,12 +320,13 @@ export function CompleteDialog({ students, onConfirm, onCancel }) {
           : `Mark ${students.length} students as completed?`
       }
       onClose={onCancel}
+      busy={pending}
       footer={
         <>
-          <Btn variant="secondary" onClick={onCancel}>
+          <Btn variant="secondary" onClick={onCancel} disabled={pending}>
             Cancel
           </Btn>
-          <Btn icon={GraduationCap} onClick={submit}>
+          <Btn icon={GraduationCap} onClick={submit} loading={pending}>
             Mark as completed
           </Btn>
         </>
@@ -330,6 +363,7 @@ export function CompleteDialog({ students, onConfirm, onCancel }) {
                 max="100"
                 inputMode="numeric"
                 value={score}
+                disabled={pending}
                 onChange={(e) => {
                   setScore(e.target.value);
                   setError("");
@@ -678,6 +712,7 @@ export function StudentFormModal({
     student ? toValues(student) : newValues(),
   );
   const [errors, setErrors] = useState({});
+  const [pending, setPending] = useState(false);
   const [feeTouched, setFeeTouched] = useState(editing);
   const formRef = useRef(null);
   const uid = useId();
@@ -774,8 +809,9 @@ export function StudentFormModal({
     return e;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (pending) return;
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -788,36 +824,41 @@ export function StudentFormModal({
     const payAmount =
       values.payAmount.trim() === "" ? 0 : Number(values.payAmount);
 
-    onSave({
-      fullName: values.fullName.trim().replace(/\s+/g, " "),
-      email: values.email.trim().toLowerCase(),
-      phone: values.phone.trim() ? normalizeKenyanPhone(values.phone) : "",
-      ageGroup: values.ageGroup,
-      county: values.county.trim(),
-      guardianName: values.guardianName.trim(),
-      guardianPhone: values.guardianPhone.trim()
-        ? normalizeKenyanPhone(values.guardianPhone)
-        : "",
-      notes: values.notes.trim(),
-      ...(showEnrollment && {
-        ...(editing
-          ? { progress: Number(values.progress) }
-          : { programId: values.programId }),
-        enrolledOn: values.enrolledOn,
-        status: values.status,
-        finalScore:
-          values.finalScore.trim() === "" ? null : Number(values.finalScore),
-        fee: Number(values.fee),
-        payment:
-          payAmount > 0
-            ? {
-                amount: payAmount,
-                paymentMethod: values.payMethod,
-                reference: values.payReference.trim(),
-              }
-            : null,
-      }),
-    });
+    setPending(true);
+    try {
+      await onSave({
+        fullName: values.fullName.trim().replace(/\s+/g, " "),
+        email: values.email.trim().toLowerCase(),
+        phone: values.phone.trim() ? normalizeKenyanPhone(values.phone) : "",
+        ageGroup: values.ageGroup,
+        county: values.county.trim(),
+        guardianName: values.guardianName.trim(),
+        guardianPhone: values.guardianPhone.trim()
+          ? normalizeKenyanPhone(values.guardianPhone)
+          : "",
+        notes: values.notes.trim(),
+        ...(showEnrollment && {
+          ...(editing
+            ? { progress: Number(values.progress) }
+            : { programId: values.programId }),
+          enrolledOn: values.enrolledOn,
+          status: values.status,
+          finalScore:
+            values.finalScore.trim() === "" ? null : Number(values.finalScore),
+          fee: Number(values.fee),
+          payment:
+            payAmount > 0
+              ? {
+                  amount: payAmount,
+                  paymentMethod: values.payMethod,
+                  reference: values.payReference.trim(),
+                }
+              : null,
+        }),
+      });
+    } finally {
+      setPending(false);
+    }
   }
 
   const input = (name, extra = {}) => (
@@ -861,12 +902,18 @@ export function StudentFormModal({
       }
       onClose={onClose}
       closeOnBackdrop={false}
+      busy={pending}
       footer={
         <>
-          <Btn variant="secondary" onClick={onClose}>
+          <Btn variant="secondary" onClick={onClose} disabled={pending}>
             Cancel
           </Btn>
-          <Btn type="submit" form={formId} icon={editing ? Save : Plus}>
+          <Btn
+            type="submit"
+            form={formId}
+            icon={editing ? Save : Plus}
+            loading={pending}
+          >
             {editing ? "Save changes" : "Add student"}
           </Btn>
         </>

@@ -188,8 +188,8 @@ function matches(student, f, tab) {
 export default function StudentsPage() {
   // Loads every page of students once; search, filters, sorting and paging
   // then run on the client.
-const studentsQuery = useAllStudents();
-const studentsResponse = studentsQuery.data;
+  const studentsQuery = useAllStudents();
+  const studentsResponse = studentsQuery.data;
   const { data: statsResponse } = useStudentStats();
   const { data: programsResponse, isLoading: programsLoading } = usePrograms();
 
@@ -741,12 +741,12 @@ const studentsResponse = studentsQuery.data;
     onDelete: askDelete,
   };
 
-// Every hook above runs before this early return.
-if (isBlocked(studentsQuery)) {
-  return (
-    <QueryState query={studentsQuery} resource="students" variant="table" />
-  );
-}
+  // Every hook above runs before this early return.
+  if (isBlocked(studentsQuery)) {
+    return (
+      <QueryState query={studentsQuery} resource="students" variant="table" />
+    );
+  }
 
   // Used by both tabs.
   const programFilter = (
