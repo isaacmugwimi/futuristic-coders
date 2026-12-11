@@ -1,4 +1,4 @@
-
+// Server
 import "dotenv/config";
 import app from "./app.js";
 import { initDb } from "./database/init-db.js";
