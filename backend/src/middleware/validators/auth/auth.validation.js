@@ -25,6 +25,33 @@ const passwordSchema = Joi.string()
     "string.empty": "Password is required.",
   });
 
+  // ============================
+// FORGOT PASSWORD
+// ============================
+
+export const forgotPasswordSchema = Joi.object({
+  email: emailSchema,
+})
+  .unknown(false)
+  .required();
+
+// ============================
+// RESET PASSWORD
+// ============================
+
+export const resetPasswordSchema = Joi.object({
+  token: Joi.string().trim().hex().length(64).required().messages({
+    "string.hex": "This reset link is invalid or has expired.",
+    "string.length": "This reset link is invalid or has expired.",
+    "any.required": "Reset token is required.",
+    "string.empty": "Reset token is required.",
+  }),
+
+  password: passwordSchema,
+})
+  .unknown(false)
+  .required();
+
 const userIdSchema = Joi.string()
   .guid({ version: ["uuidv4"] })
   .required()

@@ -14,9 +14,9 @@ import {
   deactivateUser,
   deleteUser,
   updateLastLogin,
-  // setPasswordResetToken,
-  // getUserByPasswordResetTokenHash,
-  // resetPasswordWithToken,
+  setPasswordResetToken,
+  getUserByPasswordResetTokenHash,
+  resetPasswordWithToken,
 } from "../../database/models/users/user.model.js";
 
 import {
@@ -32,13 +32,14 @@ import {
 } from "../../utils/jwt/jwt.utils.js";
 
 import { getRefreshTokenExpiryDate } from "../../utils/tokens/tokenExpiry.js";
-// import { sendPasswordResetEmail } from "../../Utils/Email/email.service.js";
+// import { sendPasswordResetEmail } from "../../utils/email/email.service.js";
 
 import AppError from "../../middleware/error/AppError.js";
 import { hashRefreshToken } from "../../utils/tokens/tokenHash.utils.js";
+import { sendPasswordResetEmail } from "../../Utils/Email/email.service.js";
 
 const SALT_ROUNDS = 12;
-// const RESET_TOKEN_TTL_MINUTES = 30;
+const RESET_TOKEN_TTL_MINUTES = 30;
 
 const ALLOWED_ROLES = ["admin", "owner"];
 
@@ -492,10 +493,9 @@ export const refreshTokenService = async (
 
 // ====================
 // FORGOT PASSWORD
-// TEMPORARILY DISABLED
 // ====================
 
-/*
+
 export const forgotPasswordService = async (email) => {
   if (!email) {
     throw new AppError("Email is required.", 422);
@@ -539,14 +539,12 @@ export const forgotPasswordService = async (email) => {
       "If an account exists for this email, a password reset link has been sent.",
   };
 };
-*/
+
 
 // ====================
 // RESET PASSWORD
-// TEMPORARILY DISABLED
 // ====================
 
-/*
 export const resetPasswordService = async (token, password) => {
   if (!token || !password) {
     throw new AppError("Token and new password are required.", 422);
@@ -581,4 +579,3 @@ export const resetPasswordService = async (token, password) => {
     message: "Password reset successful. You can now sign in.",
   };
 };
-*/

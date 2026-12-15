@@ -19,6 +19,8 @@ export const API_PATHS = {
     LOGIN: "/api/auth/login",
     LOGOUT: "/api/auth/logout",
     REFRESH_TOKEN: "/api/auth/refresh-token",
+    FORGOT_PASSWORD: "/api/auth/forgot-password",
+    RESET_PASSWORD: "/api/auth/reset-password",
   },
 
   // ==========================================================================
@@ -224,7 +226,7 @@ export const API_PATHS = {
         `/api/students/delete-assessment/${assessmentId}`,
     },
   },
-    // ==========================================================================
+  // ==========================================================================
   // REGISTRATIONS (requests submitted from the public website)
   // ==========================================================================
 

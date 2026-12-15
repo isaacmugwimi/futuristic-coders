@@ -37,8 +37,8 @@ export const logout = asyncHandler(async (req, res) => {
 
   const result = await authService.logoutService(refreshToken);
 
-res.clearCookie("accessToken", CLEAR_COOKIE_OPTIONS);
-res.clearCookie("refreshToken", CLEAR_COOKIE_OPTIONS);
+  res.clearCookie("accessToken", CLEAR_COOKIE_OPTIONS);
+  res.clearCookie("refreshToken", CLEAR_COOKIE_OPTIONS);
 
   return res.status(200).json({
     success: true,
@@ -170,10 +170,7 @@ export const getUserStatistics = asyncHandler(async (req, res) => {
 // ============================================================
 
 export const updateUser = asyncHandler(async (req, res) => {
-  const user = await authService.updateUserService(
-    req.params.userId,
-    req.body,
-  );
+  const user = await authService.updateUserService(req.params.userId, req.body);
 
   return res.status(200).json({
     success: true,
@@ -233,10 +230,8 @@ export const deleteUser = asyncHandler(async (req, res) => {
 // ============================================================
 // FORGOT PASSWORD
 // POST /api/auth/forgot-password
-// TEMPORARILY DISABLED
 // ============================================================
 
-/*
 export const forgotPassword = asyncHandler(async (req, res) => {
   const email = req.body.email.trim().toLowerCase();
 
@@ -247,15 +242,12 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     ...result,
   });
 });
-*/
 
 // ============================================================
 // RESET PASSWORD
 // POST /api/auth/reset-password
-// TEMPORARILY DISABLED
 // ============================================================
 
-/*
 export const resetPassword = asyncHandler(async (req, res) => {
   const { token, password } = req.body;
 
@@ -266,4 +258,3 @@ export const resetPassword = asyncHandler(async (req, res) => {
     ...result,
   });
 });
-*/

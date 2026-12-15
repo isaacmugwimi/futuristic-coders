@@ -14,6 +14,8 @@ import {
   activateUser,
   deactivateUser,
   deleteUser,
+  forgotPassword,
+  resetPassword,
 } from "../../controller/auth/auth.controller.js";
 
 import {
@@ -30,9 +32,33 @@ import {
   userIdParamsSchema,
   emailParamsSchema,
   searchUsersQuerySchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 } from "../../middleware/validators/auth/auth.validation.js";
 
 const router = Router();
+
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many attempts. Please try again in 15 minutes.",
+  },
+});
+
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many attempts. Please try again in 15 minutes.",
+  },
+});
 
 // ======================================
 // PUBLIC AUTHENTICATION ROUTES
@@ -43,6 +69,21 @@ router.post("/login", validate(loginSchema), login);
 router.post("/logout", logout);
 
 router.post("/refresh-token", refreshToken);
+
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  validate(forgotPasswordSchema),
+  forgotPassword,
+);
+
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  validate(resetPasswordSchema),
+  resetPassword,
+);
+
 
 // ======================================
 // USER MANAGEMENT
