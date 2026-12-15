@@ -33,7 +33,7 @@ import {
  * StudentsList.jsx
  * The two areas of the Students page:
  *   - CurrentStudentsTable: everyone still learning (table with all actions)
- *   - CompletedStudentsGrid: graduates (cards, certificate status)
+ *   - CompletedStudentsTable: graduates (table, certificate status)
  * plus the bulk bar, pagination and empty states they share.
  * Rows are the UI students built by StudentsPage from the backend.
  */
@@ -453,10 +453,10 @@ export function CurrentStudentsTable({
   );
 }
 
-/* ============================== completed students (cards) ============================== */
+/* ============================== completed students (table) ============================== */
 
 /** actions: { onView, onReopen, onDelete } each receive the student */
-export function CompletedStudentsGrid({
+export function CompletedStudentsTable({
   rows,
   total,
   page,
@@ -467,117 +467,161 @@ export function CompletedStudentsGrid({
   hasFilters,
   onClearFilters,
 }) {
+  function onRowClick(event, student) {
+    if (event.target.closest("button, a, input, label, select")) return;
+    actions.onView(student);
+  }
+
   return (
     <>
-      {rows.length === 0 ? (
-        <EmptyState
-          title="No completed students"
-          text={
-            hasFilters
-              ? "Try a different search or clear your filters."
-              : "Students appear here once you mark them as completed."
-          }
-          hasFilters={hasFilters}
-          onClear={onClearFilters}
-        />
-      ) : (
-        <ul className="sl-grads">
-          {rows.map((s) => {
-            const honors = honorsFor(s.finalScore);
-            return (
-              <li key={s.id} className="sl-grad">
-                <div className="sl-grad__top">
-                  <Avatar name={s.fullName} size="lg" />
-                  <div>
-                    <button
-                      type="button"
-                      className="sl-person__name"
-                      onClick={() => actions.onView(s)}
-                    >
-                      {s.fullName}
-                    </button>
-                    <span className="sl-sub">{s.program}</span>
-                  </div>
-                  {honors && (
-                    <Badge tone="gold" icon={Award}>
-                      {honors}
-                    </Badge>
-                  )}
-                </div>
+      <div className="sl-table-wrap">
+        <table className="sl-table sl-table--completed">
+          <caption className="sl-sr">Completed students</caption>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Program</th>
+              <th scope="col">Completed</th>
+              <th scope="col">Final score</th>
+              <th scope="col">Attendance</th>
+              <th scope="col">Certificate</th>
+              <th scope="col" className="sl-col-actions">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => {
+              const honors = honorsFor(s.finalScore);
+              const attendance = s.attendance ?? 0;
 
-                <dl className="sl-grad__stats">
-                  <div>
-                    <dt>Completed</dt>
-                    <dd>{formatDate(s.completedOn)}</dd>
-                  </div>
-                  <div>
-                    <dt>Final score</dt>
-                    <dd>{s.finalScore != null ? `${s.finalScore}%` : "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>Attendance</dt>
-                    <dd>{s.attendance ?? 0}%</dd>
-                  </div>
-                </dl>
-
-                <div
-                  className={`sl-grad__cert${s.certificate ? " is-issued" : ""}`}
+              return (
+                <tr
+                  key={s.id}
+                  className="sl-row"
+                  onClick={(e) => onRowClick(e, s)}
                 >
-                  <Award size={18} aria-hidden="true" />
-                  <span>
-                    {s.certificate
-                      ? (s.certificate.no ?? "Certificate issued")
-                      : "Certificate not issued yet"}
-                  </span>
-                </div>
+                  <td>
+                    <div className="sl-person">
+                      <Avatar name={s.fullName} />
+                      <div>
+                        <button
+                          type="button"
+                          className="sl-person__name"
+                          onClick={() => actions.onView(s)}
+                        >
+                          {s.fullName}
+                        </button>
+                        <span className="sl-sub">
+                          {[s.studentNo, s.ageGroup]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{s.program || "—"}</td>
+                  <td>{s.completedOn ? formatDate(s.completedOn) : "—"}</td>
+                  <td>
+                    <div className="sl-fees">
+                      <strong>
+                        {s.finalScore != null ? `${s.finalScore}%` : "—"}
+                      </strong>
+                      {honors && (
+                        <Badge tone="gold" icon={Award}>
+                          {honors}
+                        </Badge>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <span className={attendance < 75 ? "sl-low" : ""}>
+                      {attendance}%
+                    </span>
+                  </td>
+                  <td>
+                    {s.certificate ? (
+                      <Badge tone="success" icon={Award}>
+                        {s.certificate.no ?? "Issued"}
+                      </Badge>
+                    ) : (
+                      <Badge tone="warning">Not issued</Badge>
+                    )}
+                  </td>
+                  <td className="sl-col-actions">
+                    <div className="sl-actions">
+                      <Link
+                        href={`/dashboard/certificates?student=${s.id}`}
+                        className="sl-icon sl-icon--cert"
+                        aria-label={
+                          s.certificate
+                            ? `View certificate for ${s.fullName}`
+                            : `Issue certificate for ${s.fullName}`
+                        }
+                        title={
+                          s.certificate
+                            ? "View certificate"
+                            : "Issue certificate"
+                        }
+                      >
+                        <Award size={17} aria-hidden="true" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => actions.onView(s)}
+                        aria-label={`View ${s.fullName}`}
+                        title="View profile"
+                      >
+                        <Eye size={17} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => actions.onReopen(s)}
+                        aria-label={`Move ${s.fullName} back to active`}
+                        title="Move back to active"
+                      >
+                        <RotateCcw size={17} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="sl-actions__delete"
+                        onClick={() => actions.onDelete(s)}
+                        aria-label={`Delete ${s.fullName}`}
+                        title="Delete"
+                      >
+                        <Trash2 size={17} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
 
-                <div className="sl-grad__actions">
-                  <Link
-                    href={`/dashboard/certificates?student=${s.id}`}
-                    className="sl-btn sl-btn--primary"
-                  >
-                    <Award size={16} aria-hidden="true" />
-                    {s.certificate ? "View certificate" : "Issue certificate"}
-                  </Link>
-                  <button
-                    type="button"
-                    className="sl-icon"
-                    onClick={() => actions.onView(s)}
-                    aria-label={`View ${s.fullName}`}
-                    title="View profile"
-                  >
-                    <Eye size={17} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="sl-icon"
-                    onClick={() => actions.onReopen(s)}
-                    aria-label={`Move ${s.fullName} back to active`}
-                    title="Move back to active"
-                  >
-                    <RotateCcw size={17} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="sl-icon sl-icon--danger"
-                    onClick={() => actions.onDelete(s)}
-                    aria-label={`Delete ${s.fullName}`}
-                    title="Delete"
-                  >
-                    <Trash2 size={17} aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={7}>
+                  <EmptyState
+                    title="No completed students"
+                    text={
+                      hasFilters
+                        ? "Try a different search or clear your filters."
+                        : "Students appear here once you mark them as completed."
+                    }
+                    hasFilters={hasFilters}
+                    onClear={onClearFilters}
+                  />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <Pagination
         total={total}
         page={page}
         pageSize={pageSize}
-        sizes={[6, 12, 24]}
+        sizes={[10, 25, 50, 100]}
         onPage={onPage}
         onPageSize={onPageSize}
         noun="graduates"

@@ -1,4 +1,4 @@
-/* StudentsList.css: current students table, completed students cards, bulk bar, pagination. Prefix: sl- */
+/* StudentsList.css: current students table, completed students table, bulk bar, pagination. Prefix: sl- */
 
 .sl-sr {
   position: absolute;
@@ -253,6 +253,20 @@
   border-collapse: collapse;
 }
 
+/* completed students has fewer columns */
+.sl-table--completed {
+  min-width: 900px;
+}
+
+.sl-icon {
+  text-decoration: none;
+}
+
+.sl-icon--cert:hover {
+  color: #6d28d9 !important;
+  background: #f0eaff !important;
+}
+
 .sl-table th {
   padding: 12px 14px;
   font-size: 0.72rem;
@@ -382,94 +396,6 @@
   color: #92600a;
 }
 
-/* ----- completed cards ----- */
-.sl-grads {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 18px;
-  list-style: none;
-}
-
-.sl-grad {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px;
-  background: linear-gradient(180deg, #faf7ff 0%, #fff 60%);
-  border: 1px solid #e7defa;
-  border-radius: 16px;
-}
-
-.sl-grad__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.sl-grad__top > div {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.sl-grad__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #efe9fb;
-  border-radius: 12px;
-}
-
-.sl-grad__stats dt {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--dash-muted, #667192);
-}
-
-.sl-grad__stats dd {
-  margin: 3px 0 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.sl-grad__cert {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: #92600a;
-  background: #fff8e6;
-  border-radius: 10px;
-}
-
-.sl-grad__cert.is-issued {
-  color: #12803f;
-  background: #e6f8ee;
-}
-
-.sl-grad__actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: auto;
-}
-
-.sl-grad__actions .sl-btn {
-  flex: 1;
-  margin-right: 4px;
-}
-
 /* ----- empty ----- */
 .sl-empty {
   display: flex;
@@ -578,11 +504,6 @@
 @media (max-width: 760px) {
   .sl-pager__count {
     flex-basis: 100%;
-  }
-
-  .sl-grads {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 14px;
   }
 }
 

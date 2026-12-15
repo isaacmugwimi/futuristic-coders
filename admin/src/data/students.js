@@ -2,8 +2,7 @@
 // These replace the helpers that used to live in the mock file
 // "@/src/data/students". They only read values the backend already returns
 // (agreed fee, amount paid, status, enrollment date, program length and
-// certificate), so nothing here is hard-coded student data.
-
+// certificate),
 // ============================================================================
 // LABELS AND OPTIONS
 // ============================================================================
@@ -326,7 +325,6 @@ export function toUiStudent(row, weeksByProgram = new Map()) {
         : null,
   };
 }
-
 
 // ============================================================================
 // BACKEND -> UI ENROLLMENT ROW

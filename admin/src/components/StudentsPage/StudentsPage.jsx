@@ -22,7 +22,7 @@ import {
 } from "@/src/data/students";
 
 import {
-  CompletedStudentsGrid,
+  CompletedStudentsTable,
   CurrentStudentsTable,
   BulkBar,
 } from "../StudentsList/StudentsList";
@@ -1033,7 +1033,7 @@ export default function StudentsPage() {
               onAdd={() => setModal({ type: "form", id: null })}
             />
           ) : (
-            <CompletedStudentsGrid
+            <CompletedStudentsTable
               rows={rows}
               total={filtered.length}
               page={page}
