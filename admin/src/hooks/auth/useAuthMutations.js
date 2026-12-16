@@ -1,8 +1,12 @@
-
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { loginUser, logoutUser } from "@/src/services/auth/auth.service";
+import {
+  loginUser,
+  logoutUser,
+  forgotPassword,
+  resetPassword,
+} from "@/src/services/auth/auth.service";
 
 // ============================================================================
 // LOGIN
@@ -33,5 +37,25 @@ export const useLogout = () => {
     onSuccess: () => {
       queryClient.clear();
     },
+  });
+};
+
+// ============================================================================
+// FORGOT PASSWORD
+// ============================================================================
+
+export const useForgotPassword = () => {
+  return useMutation({
+    mutationFn: forgotPassword,
+  });
+};
+
+// ============================================================================
+// RESET PASSWORD
+// ============================================================================
+
+export const useResetPassword = () => {
+  return useMutation({
+    mutationFn: resetPassword,
   });
 };

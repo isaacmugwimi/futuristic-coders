@@ -34,3 +34,19 @@ export const refreshAuthToken = async () => {
 
   return response.data;
 };
+
+
+export const forgotPassword = async ({ email }) => {
+  const response = await api.post(API_PATHS.AUTH.FORGOT_PASSWORD, { email });
+
+  return response.data;
+};
+
+export const resetPassword = async ({ token, password }) => {
+  const response = await api.post(API_PATHS.AUTH.RESET_PASSWORD, {
+    token,
+    password,
+  });
+
+  return response.data;
+};
