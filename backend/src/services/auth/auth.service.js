@@ -520,7 +520,7 @@ export const forgotPasswordService = async (email) => {
 
   if (user) {
     const resetLink =
-      `${process.env.CLIENT_URL}/reset-password?token=${rawToken}`;
+      `${process.env.ADMIN_URL}/reset-password?token=${rawToken}`;
 
     try {
       await sendPasswordResetEmail({
