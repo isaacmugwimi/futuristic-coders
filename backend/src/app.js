@@ -14,9 +14,10 @@ import AppError from "./middleware/error/AppError.js";
 import registrationRoutes from "./routes/students/registration.routes.js";
 
 
-import { resetDb } from "./database/config/resetUtilDb.js";
+// import { resetDb } from "./database/config/resetUtilDb.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // ============================================================================
 // CORS CONFIGURATION
