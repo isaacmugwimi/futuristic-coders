@@ -1,6 +1,5 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
-
+import { rateLimit } from "express-rate-limit";
 import {
   login,
   logout,
@@ -84,7 +83,6 @@ router.post(
   validate(resetPasswordSchema),
   resetPassword,
 );
-
 
 // ======================================
 // USER MANAGEMENT

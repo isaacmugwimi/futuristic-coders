@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-// import crypto from "crypto";
+import crypto from "crypto";
 
 import {
   createUser,
@@ -32,11 +32,10 @@ import {
 } from "../../utils/jwt/jwt.utils.js";
 
 import { getRefreshTokenExpiryDate } from "../../utils/tokens/tokenExpiry.js";
-// import { sendPasswordResetEmail } from "../../utils/email/email.service.js";
 
 import AppError from "../../middleware/error/AppError.js";
 import { hashRefreshToken } from "../../utils/tokens/tokenHash.utils.js";
-import { sendPasswordResetEmail } from "../../Utils/Email/email.service.js";
+import { sendPasswordResetEmail } from "../../utils/email/email.service.js";
 
 const SALT_ROUNDS = 12;
 const RESET_TOKEN_TTL_MINUTES = 30;
