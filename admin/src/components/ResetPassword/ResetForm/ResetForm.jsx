@@ -137,7 +137,7 @@ export default function ResetForm({ onStageChange }) {
               </p>
             </div>
 
-            <Link href="/signin" className="rp-btn rp-btn--primary">
+            <Link href="/" className="rp-btn rp-btn--primary">
               Go to sign in
             </Link>
           </div>
