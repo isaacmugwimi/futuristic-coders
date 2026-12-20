@@ -1,0 +1,513 @@
+.rp-auth {
+  --rp-text: #f4f2ff;
+  --rp-muted: rgba(241, 239, 255, 0.64);
+  --rp-faint: rgba(241, 239, 255, 0.4);
+  --rp-line: rgba(255, 255, 255, 0.12);
+  --rp-field: rgba(255, 255, 255, 0.05);
+  --rp-violet: #7c5cff;
+  --rp-cyan: #22d3ee;
+  --rp-green: #34d58a;
+  --rp-danger: #ff9aa8;
+
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(16px, 4vh, 56px) clamp(20px, 4vw, 72px);
+  color: var(--rp-text);
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+/* ---------- Glass card ---------- */
+.rp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.8vh, 24px);
+  width: 100%;
+  max-width: 27rem;
+  padding: clamp(22px, 4vh, 40px) clamp(22px, 3vw, 40px);
+  background: rgba(16, 13, 40, 0.62);
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Gradient hairline around the card */
+.rp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(160, 140, 255, 0.6),
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(34, 211, 238, 0.3)
+  );
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.rp-card h1,
+.rp-card p {
+  margin: 0;
+}
+
+/* ---------- Brand ---------- */
+.rp-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rp-logo__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(160, 140, 255, 0.4);
+  border-radius: 16px;
+  box-shadow: 0 0 24px rgba(124, 92, 255, 0.35);
+}
+
+.rp-logo__tile img {
+  width: 32px;
+  height: auto;
+}
+
+.rp-logo__brand {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rp-logo__sub {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--rp-muted);
+}
+
+/* ---------- Title ---------- */
+.rp-title {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: clamp(1.7rem, 3vh + 0.7rem, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+/* Five colour segments, one per step on the right */
+.rp-title::after {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 5px;
+  margin-top: 12px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #ff8a1f 0 20%,
+    #3d7bff 20% 40%,
+    #8a63ff 40% 60%,
+    #25a869 60% 80%,
+    #f0457a 80% 100%
+  );
+  box-shadow: 0 0 14px rgba(124, 92, 255, 0.5);
+}
+
+.rp-subtitle {
+  margin-top: 12px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--rp-muted);
+}
+
+/* ---------- Form ---------- */
+.rp-form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.1vh, 18px);
+}
+
+.rp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.rp-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: clamp(44px, 5.8vh, 54px);
+  color: var(--rp-faint);
+  background: var(--rp-field);
+  border: 1px solid var(--rp-line);
+  border-radius: 12px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.rp-control > svg {
+  position: absolute;
+  left: 16px;
+  pointer-events: none;
+}
+
+.rp-control:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.rp-control:focus-within {
+  color: var(--rp-cyan);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--rp-violet);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.22);
+}
+
+.rp-control--error,
+.rp-control--error:focus-within {
+  color: var(--rp-danger);
+  border-color: rgba(255, 90, 110, 0.7);
+  box-shadow: 0 0 0 4px rgba(255, 90, 110, 0.14);
+}
+
+.rp-control input {
+  width: 100%;
+  height: 100%;
+  padding: 0 48px 0 46px;
+  color: var(--rp-text);
+  font: inherit;
+  font-size: 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+}
+
+.rp-control input::placeholder {
+  color: var(--rp-faint);
+}
+
+.rp-control input:disabled {
+  opacity: 0.6;
+}
+
+/* Keep browser autofill from turning the field white */
+.rp-control input:-webkit-autofill {
+  -webkit-text-fill-color: var(--rp-text);
+  box-shadow: 0 0 0 40px #17133a inset;
+  caret-color: var(--rp-text);
+}
+
+.rp-toggle {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--rp-faint);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.rp-toggle:hover {
+  color: var(--rp-text);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rp-auth :focus-visible {
+  outline: 3px solid var(--rp-cyan);
+  outline-offset: 3px;
+}
+
+.rp-control input:focus-visible {
+  outline: none;
+}
+
+/* ---------- Helper line under each field ---------- */
+.rp-help {
+  min-height: 20px;
+}
+
+.rp-hint {
+  font-size: 0.85rem;
+  color: var(--rp-faint);
+}
+
+.rp-field-error {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--rp-danger);
+}
+
+.rp-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--rp-green);
+}
+
+/* ---------- Strength meter ---------- */
+.rp-meter {
+  --bar: #f0457a;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rp-meter[data-level="2"] {
+  --bar: #ff8a1f;
+}
+
+.rp-meter[data-level="3"] {
+  --bar: #22d3ee;
+}
+
+.rp-meter[data-level="4"] {
+  --bar: #34d58a;
+}
+
+.rp-meter__bars {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+}
+
+.rp-meter__bar {
+  flex: 1;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.rp-meter__bar--on {
+  background: var(--bar);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bar) 60%, transparent);
+}
+
+.rp-meter__label {
+  min-width: 3.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--bar);
+}
+
+.rp-error {
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  color: var(--rp-danger);
+  background: rgba(255, 90, 110, 0.12);
+  border: 1px solid rgba(255, 90, 110, 0.4);
+  border-radius: 10px;
+}
+
+/* ---------- Buttons (works for <button> and <Link>) ---------- */
+.rp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: clamp(44px, 5.8vh, 54px);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.2s,
+    background-position 0.5s;
+}
+
+.rp-btn--primary {
+  color: #fff;
+  background: linear-gradient(100deg, #6d4aff, #3d7bff 50%, #22b8f0);
+  background-size: 180% 100%;
+  background-position: 0 0;
+  border: 0;
+  box-shadow:
+    0 10px 30px rgba(80, 90, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.rp-btn--primary:hover:not(:disabled) {
+  background-position: 100% 0;
+  box-shadow:
+    0 14px 38px rgba(80, 120, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.rp-btn--primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.rp-btn--primary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* ---------- Success and invalid states ---------- */
+.rp-state {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 22px);
+}
+
+.rp-state__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+}
+
+.rp-state__icon--ok {
+  color: var(--rp-green);
+  background: rgba(52, 213, 138, 0.1);
+  border: 1px solid rgba(52, 213, 138, 0.4);
+  box-shadow: 0 0 30px rgba(52, 213, 138, 0.25);
+}
+
+.rp-state__icon--bad {
+  color: var(--rp-danger);
+  background: rgba(255, 90, 110, 0.1);
+  border: 1px solid rgba(255, 90, 110, 0.4);
+  box-shadow: 0 0 30px rgba(255, 90, 110, 0.2);
+}
+
+/* One soft ring that fades outward when the state appears */
+.rp-state__icon::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid currentColor;
+  border-radius: inherit;
+  opacity: 0;
+  animation: rp-ring 1.4s ease-out 0.15s 2;
+}
+
+@keyframes rp-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ---------- Back link ---------- */
+.rp-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--rp-cyan);
+  text-decoration: none;
+}
+
+.rp-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Responsive ---------- */
+/* Short laptop screens: tighten everything, hide nothing */
+@media (max-height: 780px) and (min-width: 901px) {
+  .rp-auth {
+    padding-block: 14px;
+  }
+
+  .rp-card {
+    gap: 12px;
+    padding: 18px 28px;
+  }
+
+  .rp-logo__tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+
+  .rp-logo__tile img {
+    width: 26px;
+  }
+
+  .rp-title::after {
+    margin-top: 9px;
+  }
+
+  .rp-subtitle {
+    margin-top: 9px;
+    font-size: 0.95rem;
+  }
+
+  .rp-form {
+    gap: 8px;
+  }
+
+  .rp-field {
+    gap: 6px;
+  }
+
+  .rp-help {
+    min-height: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .rp-auth {
+    padding: 28px 20px 12px;
+  }
+
+  .rp-card {
+    max-width: 30rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-btn,
+  .rp-control,
+  .rp-meter__bar {
+    transition: none;
+  }
+
+  .rp-state__icon::after {
+    animation: none;
+  }
+}
