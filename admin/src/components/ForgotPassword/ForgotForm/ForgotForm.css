@@ -1,0 +1,421 @@
+.fp-auth {
+  --fp-text: #f4f2ff;
+  --fp-muted: rgba(241, 239, 255, 0.64);
+  --fp-faint: rgba(241, 239, 255, 0.4);
+  --fp-line: rgba(255, 255, 255, 0.12);
+  --fp-field: rgba(255, 255, 255, 0.05);
+  --fp-violet: #7c5cff;
+  --fp-cyan: #22d3ee;
+  --fp-danger: #ff9aa8;
+
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(16px, 4vh, 56px) clamp(20px, 4vw, 72px);
+  color: var(--fp-text);
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+/* ---------- Glass card ---------- */
+.fp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.8vh, 24px);
+  width: 100%;
+  max-width: 27rem;
+  padding: clamp(22px, 4vh, 40px) clamp(22px, 3vw, 40px);
+  background: rgba(16, 13, 40, 0.62);
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Gradient hairline around the card */
+.fp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(160, 140, 255, 0.6),
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(34, 211, 238, 0.3)
+  );
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.fp-card h1,
+.fp-card p {
+  margin: 0;
+}
+
+/* ---------- Brand ---------- */
+.fp-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fp-logo__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(160, 140, 255, 0.4);
+  border-radius: 16px;
+  box-shadow: 0 0 24px rgba(124, 92, 255, 0.35);
+}
+
+.fp-logo__tile img {
+  width: 32px;
+  height: auto;
+}
+
+.fp-logo__brand {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.fp-logo__sub {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--fp-muted);
+}
+
+/* ---------- Title ---------- */
+.fp-title {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: clamp(1.7rem, 3vh + 0.7rem, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+/* Five colour segments, one per step on the right */
+.fp-title::after {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 5px;
+  margin-top: 12px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #ff8a1f 0 20%,
+    #3d7bff 20% 40%,
+    #8a63ff 40% 60%,
+    #25a869 60% 80%,
+    #f0457a 80% 100%
+  );
+  box-shadow: 0 0 14px rgba(124, 92, 255, 0.5);
+}
+
+.fp-subtitle {
+  margin-top: 12px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--fp-muted);
+}
+
+.fp-subtitle strong {
+  color: var(--fp-text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Form ---------- */
+.fp-form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.1vh, 18px);
+}
+
+.fp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fp-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.fp-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: clamp(44px, 5.8vh, 54px);
+  color: var(--fp-faint);
+  background: var(--fp-field);
+  border: 1px solid var(--fp-line);
+  border-radius: 12px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.fp-control > svg {
+  position: absolute;
+  left: 16px;
+  pointer-events: none;
+}
+
+.fp-control:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.fp-control:focus-within {
+  color: var(--fp-cyan);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--fp-violet);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.22);
+}
+
+.fp-control--error,
+.fp-control--error:focus-within {
+  color: var(--fp-danger);
+  border-color: rgba(255, 90, 110, 0.7);
+  box-shadow: 0 0 0 4px rgba(255, 90, 110, 0.14);
+}
+
+.fp-control input {
+  width: 100%;
+  height: 100%;
+  padding: 0 16px 0 46px;
+  color: var(--fp-text);
+  font: inherit;
+  font-size: 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+}
+
+.fp-control input::placeholder {
+  color: var(--fp-faint);
+}
+
+.fp-control input:focus-visible {
+  outline: none;
+}
+
+.fp-control input:disabled {
+  opacity: 0.6;
+}
+
+/* Keep browser autofill from turning the field white */
+.fp-control input:-webkit-autofill {
+  -webkit-text-fill-color: var(--fp-text);
+  box-shadow: 0 0 0 40px #17133a inset;
+  caret-color: var(--fp-text);
+}
+
+.fp-error {
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  color: var(--fp-danger);
+  background: rgba(255, 90, 110, 0.12);
+  border: 1px solid rgba(255, 90, 110, 0.4);
+  border-radius: 10px;
+}
+
+/* ---------- Buttons ---------- */
+.fp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: clamp(44px, 5.8vh, 54px);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.2s,
+    background-color 0.2s,
+    background-position 0.5s;
+}
+
+.fp-btn--primary {
+  color: #fff;
+  background: linear-gradient(100deg, #6d4aff, #3d7bff 50%, #22b8f0);
+  background-size: 180% 100%;
+  background-position: 0 0;
+  border: 0;
+  box-shadow:
+    0 10px 30px rgba(80, 90, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.fp-btn--primary:hover:not(:disabled) {
+  background-position: 100% 0;
+  box-shadow:
+    0 14px 38px rgba(80, 120, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.fp-btn--primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.fp-btn--primary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.fp-btn--outline {
+  color: var(--fp-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fp-line);
+}
+
+.fp-btn--outline:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.fp-auth :focus-visible {
+  outline: 3px solid var(--fp-cyan);
+  outline-offset: 3px;
+}
+
+.fp-control input:focus-visible {
+  outline: none;
+}
+
+/* ---------- Success state ---------- */
+.fp-sent {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 22px);
+}
+
+.fp-sent__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  color: var(--fp-cyan);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.25);
+}
+
+/* One soft ring that fades outward when the email is sent */
+.fp-sent__icon::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--fp-cyan);
+  border-radius: inherit;
+  opacity: 0;
+  animation: fp-ring 1.4s ease-out 0.15s 2;
+}
+
+@keyframes fp-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.fp-hint {
+  font-size: 0.92rem;
+  color: var(--fp-faint);
+}
+
+/* ---------- Back link ---------- */
+.fp-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--fp-cyan);
+  text-decoration: none;
+}
+
+.fp-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Responsive ---------- */
+/* Short laptop screens: tighten everything, hide nothing */
+@media (max-height: 780px) and (min-width: 901px) {
+  .fp-auth {
+    padding-block: 14px;
+  }
+
+  .fp-card {
+    gap: 12px;
+    padding: 18px 28px;
+  }
+
+  .fp-logo__tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+
+  .fp-logo__tile img {
+    width: 26px;
+  }
+
+  .fp-title::after {
+    margin-top: 9px;
+  }
+
+  .fp-subtitle {
+    margin-top: 9px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .fp-auth {
+    padding: 28px 20px 12px;
+  }
+
+  .fp-card {
+    max-width: 30rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-btn,
+  .fp-control {
+    transition: none;
+  }
+
+  .fp-sent__icon::after {
+    animation: none;
+  }
+}
