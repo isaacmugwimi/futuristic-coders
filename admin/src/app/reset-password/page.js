@@ -1,4 +1,6 @@
-import ResetPassword from "@/src/components/reset-password/ResetPassword";
+// import ResetPassword from "@/src/components/reset-password/ResetPassword";
+
+import ResetPassword from "@/src/components/ResetPassword/ResetPassword";
 
 export const metadata = {
   title: "Reset password | Futuristic Coders Admin",
