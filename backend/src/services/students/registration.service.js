@@ -50,6 +50,18 @@ export const submitRegistrationService = async (data = {}) => {
     throw new AppError("Email address is not valid.", 400);
   }
 
+  const guardian_email =
+    cleanText(
+      field(data, "guardianEmail", "guardian_email"),
+      "Guardian email",
+      {
+        max: 255,
+      },
+    ) ?? null;
+  if (guardian_email && !EMAIL_REGEX.test(guardian_email)) {
+    throw new AppError("Guardian email address is not valid.", 400);
+  }
+
   const phone = normalizePhone(data.phone, "Phone") ?? null;
   const guardian_phone =
     normalizePhone(
@@ -79,6 +91,7 @@ export const submitRegistrationService = async (data = {}) => {
   const request = {
     full_name,
     email,
+    guardian_email,
     phone,
     guardian_phone,
     program_id,
@@ -173,11 +186,20 @@ export const approveRegistrationService = async (id, data = {}, user) => {
           phone: request.phone,
           guardian_phone: request.guardian_phone,
           guardian_name: request.guardian_name,
+          guardian_email: request.guardian_email,
           age_group: request.age_group,
           county: request.county,
           notes: request.notes,
         })
       ).id;
+
+    // An existing student may not have a parent email yet.
+    await client.query(
+      `UPDATE students
+       SET guardian_email = COALESCE(guardian_email, $2)
+       WHERE id = $1`,
+      [studentIdToUse, request.guardian_email],
+    );
 
     await assertProgramAcceptsEnrollment(client, request.program_id);
     await assertNoOpenEnrollment(client, studentIdToUse, request.program_id);

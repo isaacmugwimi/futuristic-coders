@@ -191,6 +191,11 @@ export const CREATE_STUDENT_INDEXES = `
     ON student_assessments(enrollment_id);
 `;
 
+const ADD_STUDENT_GUARDIAN_EMAIL = `
+  ALTER TABLE students
+  ADD COLUMN IF NOT EXISTS guardian_email VARCHAR(255);
+`;
+
 // ─────────────────────────────────────────────
 // INITIALIZE TABLES
 // ─────────────────────────────────────────────
@@ -199,6 +204,7 @@ export const CREATE_STUDENT_INDEXES = `
 export const createStudentTables = async () => {
   await query(CREATE_STUDENT_CODE_COUNTERS_TABLE);
   await query(CREATE_STUDENTS_TABLE);
+  await query(ADD_STUDENT_GUARDIAN_EMAIL);
   await query(CREATE_STUDENT_ENROLLMENTS_TABLE);
   await query(CREATE_STUDENT_PAYMENTS_TABLE);
   await query(CREATE_STUDENT_ATTENDANCE_TABLE);
@@ -342,24 +348,18 @@ export const createStudent = async (client, studentData) => {
     guardian_name,
     guardian_phone,
     notes,
+    guardian_email
   } = studentData;
 
   // The backend generates the student number.
   const studentNo = await generateStudentNo(client);
 
-  const result = await client.query(
+    const result = await client.query(
     `INSERT INTO students (
-      student_no,
-      full_name,
-      email,
-      phone,
-      age_group,
-      county,
-      guardian_name,
-      guardian_phone,
-      notes
+      student_no, full_name, email, phone, age_group, county,
+      guardian_name, guardian_phone, notes, guardian_email
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
     RETURNING *`,
     [
       studentNo,
@@ -371,9 +371,9 @@ export const createStudent = async (client, studentData) => {
       guardian_name ?? null,
       guardian_phone ?? null,
       notes ?? null,
+      guardian_email ?? null,
     ],
   );
-
   return result.rows[0];
 };
 
@@ -559,6 +559,7 @@ export const updateStudent = async (id, studentData) => {
     guardian_name,
     guardian_phone,
     notes,
+    guardian_email
   } = studentData;
 
   // The student number is intentionally not editable.
@@ -573,6 +574,7 @@ export const updateStudent = async (id, studentData) => {
       guardian_name = COALESCE($7, guardian_name),
       guardian_phone = COALESCE($8, guardian_phone),
       notes = COALESCE($9, notes),
+      guardian_email = COALESCE($10, guardian_email),
       updated_at = NOW()
     WHERE id = $1
     RETURNING *`,
@@ -586,6 +588,7 @@ export const updateStudent = async (id, studentData) => {
       guardian_name ?? null,
       guardian_phone ?? null,
       notes ?? null,
+      guardian_email ?? null
     ],
   );
 
@@ -707,7 +710,8 @@ export const getEnrollmentsByProgram = async (programId) => {
       s.full_name,
       s.phone,
       s.guardian_name,
-      s.guardian_phone
+      s.guardian_phone,
+      s.guardian_email
     FROM (${ENROLLMENT_SELECT}) x
     JOIN students s ON s.id = x.student_id
     WHERE x.program_id = $1

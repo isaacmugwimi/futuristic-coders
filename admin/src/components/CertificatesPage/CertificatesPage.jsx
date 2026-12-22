@@ -575,9 +575,12 @@ export default function CertificatesPage() {
                 ? "Certificates of Completion appear here once students finish their program."
                 : "Certificates of Participation appear here for students who paid in full but didn't finish."}
             </p>
-           <Link href="/dashboard/enrollments" className="cp-btn cp-btn--primary">
-  Go to Enrollments
-</Link>
+            <Link
+              href="/dashboard/enrollments"
+              className="cp-btn cp-btn--primary"
+            >
+              Go to Enrollments
+            </Link>
           </div>
         ) : list.length === 0 ? (
           <div className="cp-empty">
@@ -691,7 +694,7 @@ export default function CertificatesPage() {
           onClose={closeAll}
           onCopyLink={() =>
             copy(
-              `${PUBLIC_SITE_URL}/verify/${viewStudent.certificate.number}`,
+              `${PUBLIC_SITE_URL}/verify?code=${encodeURIComponent(viewStudent.certificate.number)}`,
               "Verification link copied",
             )
           }

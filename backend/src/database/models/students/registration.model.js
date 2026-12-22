@@ -43,6 +43,10 @@ export const CREATE_REGISTRATION_REQUESTS_TABLE = `
 // Must run after createStudentTables() (it references students and programs).
 export const createRegistrationTables = async () => {
   await query(CREATE_REGISTRATION_REQUESTS_TABLE);
+  await query(`
+    ALTER TABLE registration_requests
+    ADD COLUMN IF NOT EXISTS guardian_email VARCHAR(255);
+  `);
 };
 
 const REGISTRATION_SELECT = `
@@ -55,8 +59,8 @@ export const createRegistrationRequest = async (d) => {
   const result = await query(
     `INSERT INTO registration_requests (
       full_name, email, phone, guardian_name, guardian_phone,
-      age_group, county, notes, program_id
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      age_group, county, notes, program_id,guardian_email
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
     RETURNING id, created_at`,
     [
       d.full_name,
@@ -68,6 +72,7 @@ export const createRegistrationRequest = async (d) => {
       d.county,
       d.notes,
       d.program_id,
+      d.guardian_email ?? null
     ],
   );
   return result.rows[0];

@@ -536,12 +536,12 @@
     margin: 0;
   }
 
-  html,
-  body {
+  html:has(.cv-print),
+  body:has(.cv-print) {
     background: #fff !important;
   }
 
-  body * {
+  body:where(:has(.cv-print)) * {
     visibility: hidden !important;
   }
 

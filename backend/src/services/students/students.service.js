@@ -539,27 +539,29 @@ export {
 // ============================================================
 // CREATE STUDENT (optionally enrol + take a first payment)
 // ============================================================
-
 export const createStudentService = async (data, user) => {
   requireUser(user, "Authentication is required to register a student.");
 
   const full_name = cleanText(
     field(data, "fullName", "full_name"),
     "Full name",
-    {
-      required: true,
-      max: 150,
-    },
+    { required: true, max: 150 },
   );
 
   const email = cleanText(data.email, "Email", { max: 255 }) ?? null;
-
   if (email && !EMAIL_REGEX.test(email)) {
     throw new AppError("Email address is not valid.", 400);
   }
 
-  const phone = normalizePhone(data.phone, "Phone") ?? null;
+  const guardian_email =
+    cleanText(field(data, "guardianEmail", "guardian_email"), "Guardian email", {
+      max: 255,
+    }) ?? null;
+  if (guardian_email && !EMAIL_REGEX.test(guardian_email)) {
+    throw new AppError("Guardian email address is not valid.", 400);
+  }
 
+  const phone = normalizePhone(data.phone, "Phone") ?? null;
   const guardian_phone =
     normalizePhone(
       field(data, "guardianPhone", "guardian_phone"),
@@ -576,6 +578,7 @@ export const createStudentService = async (data, user) => {
   const studentData = {
     full_name,
     email,
+    guardian_email,
     phone,
     guardian_phone,
     guardian_name:
@@ -724,27 +727,33 @@ export const updateStudentService = async (id, data, user) => {
   const fullName = cleanText(
     field(data, "fullName", "full_name"),
     "Full name",
-    {
-      max: 150,
-    },
+    { max: 150 },
   );
 
   if (fullName !== undefined) {
     if (fullName === null) {
       throw new AppError("Full name cannot be empty.", 400);
     }
-
     studentData.full_name = fullName;
   }
 
   const email = cleanText(data.email, "Email", { max: 255 });
-
   if (email && !EMAIL_REGEX.test(email)) {
     throw new AppError("Email address is not valid.", 400);
   }
 
+  const guardianEmail = cleanText(
+    field(data, "guardianEmail", "guardian_email"),
+    "Guardian email",
+    { max: 255 },
+  );
+  if (guardianEmail && !EMAIL_REGEX.test(guardianEmail)) {
+    throw new AppError("Guardian email address is not valid.", 400);
+  }
+
   const optionalFields = {
     email,
+    guardian_email: guardianEmail,
     phone: normalizePhone(data.phone, "Phone"),
     guardian_phone: normalizePhone(
       field(data, "guardianPhone", "guardian_phone"),
