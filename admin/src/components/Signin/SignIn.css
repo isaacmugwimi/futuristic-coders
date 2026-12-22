@@ -1,22 +1,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap");
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
+/* Applies to the page only while the sign-in screen is mounted */
+html:has(.signin) {
   min-height: 100%;
-  margin: 0;
   color-scheme: dark;
   background: #07060f;
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+body:has(.signin) {
+  min-height: 100%;
+  margin: 0;
+}
+
+/* Scoped to sign-in and its children */
+:where(.signin),
+:where(.signin) *,
+:where(.signin) *::before,
+:where(.signin) *::after {
+  box-sizing: border-box;
 }
 
 /* Fills the window, and grows (never clips) when the content is taller */
@@ -33,12 +34,14 @@ body {
   overflow-x: clip;
   color: #f1efff;
   background: #07060f;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ==========================================================================
    Live background
    ========================================================================== */
-.live {
+.signin .live {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -47,7 +50,7 @@ body {
 }
 
 /* Edge vignette keeps the middle bright and the corners deep */
-.live::after {
+.signin .live::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -59,7 +62,7 @@ body {
 }
 
 /* ---------- Drifting aurora ---------- */
-.live__aurora {
+.signin .live__aurora {
   position: absolute;
   border-radius: 50%;
   filter: blur(70px);
@@ -67,54 +70,54 @@ body {
   will-change: transform;
 }
 
-.live__aurora--a {
+.signin .live__aurora--a {
   top: -28vmax;
   left: -18vmax;
   width: 62vmax;
   height: 62vmax;
   background: radial-gradient(circle at 35% 35%, #6d4aff, transparent 66%);
-  animation: drift-a 26s ease-in-out infinite alternate;
+  animation: signin-drift-a 26s ease-in-out infinite alternate;
 }
 
-.live__aurora--b {
+.signin .live__aurora--b {
   right: -16vmax;
   bottom: -32vmax;
   width: 58vmax;
   height: 58vmax;
   background: radial-gradient(circle at 60% 60%, #1f6bff, transparent 66%);
-  animation: drift-b 30s ease-in-out infinite alternate;
+  animation: signin-drift-b 30s ease-in-out infinite alternate;
 }
 
-.live__aurora--c {
+.signin .live__aurora--c {
   top: 28%;
   left: 36%;
   width: 36vmax;
   height: 36vmax;
   background: radial-gradient(circle, #14b8d6, transparent 66%);
   opacity: 0.26;
-  animation: drift-c 34s ease-in-out infinite alternate;
+  animation: signin-drift-c 34s ease-in-out infinite alternate;
 }
 
-@keyframes drift-a {
+@keyframes signin-drift-a {
   to {
     transform: translate(14vmax, 10vmax) scale(1.18);
   }
 }
 
-@keyframes drift-b {
+@keyframes signin-drift-b {
   to {
     transform: translate(-16vmax, -8vmax) scale(1.12);
   }
 }
 
-@keyframes drift-c {
+@keyframes signin-drift-c {
   to {
     transform: translate(-12vmax, 12vmax) scale(1.3);
   }
 }
 
 /* ---------- Slowly moving grid ---------- */
-.live__grid {
+.signin .live__grid {
   position: absolute;
   inset: 0;
   background-image:
@@ -131,17 +134,17 @@ body {
     #000 15%,
     transparent 100%
   );
-  animation: grid-pan 14s linear infinite;
+  animation: signin-grid-pan 14s linear infinite;
 }
 
-@keyframes grid-pan {
+@keyframes signin-grid-pan {
   to {
     background-position: 64px 64px;
   }
 }
 
 /* ---------- Pointer spotlight ---------- */
-.live__spot {
+.signin .live__spot {
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -152,17 +155,17 @@ body {
 }
 
 /* ---------- Rising particles and code glyphs ---------- */
-.live__dot,
-.live__glyph {
+.signin .live__dot,
+.signin .live__glyph {
   position: absolute;
   bottom: -24px;
   left: calc(var(--x) * 1%);
   opacity: 0;
-  animation: rise var(--d) linear infinite;
+  animation: signin-rise var(--d) linear infinite;
   animation-delay: var(--delay);
 }
 
-.live__dot {
+.signin .live__dot {
   width: var(--s);
   height: var(--s);
   background: rgba(170, 185, 255, 0.9);
@@ -170,7 +173,7 @@ body {
   box-shadow: 0 0 10px 2px rgba(124, 140, 255, 0.5);
 }
 
-.live__glyph {
+.signin .live__glyph {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.95rem;
   font-weight: 500;
@@ -178,7 +181,7 @@ body {
   text-shadow: 0 0 12px rgba(110, 130, 255, 0.5);
 }
 
-@keyframes rise {
+@keyframes signin-rise {
   0% {
     opacity: 0;
     transform: translate(0, 0);
@@ -203,28 +206,28 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .live__aurora {
+  .signin .live__aurora {
     filter: blur(55px);
   }
 }
 
 @media (max-width: 640px) {
-  .live__dot:nth-child(n + 16),
-  .live__glyph:nth-child(n + 16) {
+  .signin .live__dot:nth-child(n + 16),
+  .signin .live__glyph:nth-child(n + 16) {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live__aurora,
-  .live__grid,
-  .live__dot,
-  .live__glyph {
+  .signin .live__aurora,
+  .signin .live__grid,
+  .signin .live__dot,
+  .signin .live__glyph {
     animation: none;
   }
 
-  .live__dot,
-  .live__glyph {
+  .signin .live__dot,
+  .signin .live__glyph {
     opacity: 0.5;
   }
 }
