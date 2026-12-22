@@ -233,6 +233,10 @@ export const createStudentSchema = Joi.object({
   guardianPhone: phoneSchema,
 
   guardian_phone: phoneSchema,
+  
+    guardianEmail: emailSchema,
+
+  guardian_email: emailSchema,
 
   notes: optionalText(5000),
 

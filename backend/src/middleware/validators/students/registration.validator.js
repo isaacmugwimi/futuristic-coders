@@ -71,6 +71,10 @@ export const submitRegistrationSchema = Joi.object({
 
   guardian_phone: phoneSchema,
 
+    guardianEmail: emailSchema,
+
+  guardian_email: emailSchema,
+
   ageGroup: optionalText(30),
 
   age_group: optionalText(30),
