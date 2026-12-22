@@ -515,6 +515,9 @@ export function StudentDetailsModal({
               ? `${s.guardianName} · ${formatPhone(s.guardianPhone)}`
               : "—"}
           </Info2>
+          <Info2 icon={Mail} label="Parent email">
+            {s.guardianEmail || "—"}
+          </Info2>
           <Info2 icon={CalendarDays} label="Enrolled">
             {formatDate(s.enrolledOn)}
           </Info2>
@@ -634,6 +637,7 @@ function toValues(s) {
     county: s.county ?? "",
     guardianName: s.guardianName ?? "",
     guardianPhone: s.guardianPhone ?? "",
+    guardianEmail: s.guardianEmail ?? "",
     programId: s.programId ?? "",
     enrolledOn: s.enrolledOn ?? todayISO(),
     status: s.status,
@@ -653,6 +657,7 @@ const newValues = () => ({
   county: "",
   guardianName: "",
   guardianPhone: "",
+  guardianEmail: "",
   programId: "",
   enrolledOn: todayISO(),
   status: "active",
@@ -770,6 +775,11 @@ export function StudentFormModal({
         : childGroup
     )
       e.guardianPhone = "Enter a valid guardian phone number.";
+    if (
+      v.guardianEmail.trim() &&
+      !EMAIL_PATTERN.test(v.guardianEmail.trim())
+    )
+      e.guardianEmail = "Enter a valid email address.";
 
     if (showEnrollment) {
       if (!editing && !v.programId) e.programId = "Choose a program.";
@@ -836,6 +846,7 @@ export function StudentFormModal({
         guardianPhone: values.guardianPhone.trim()
           ? normalizeKenyanPhone(values.guardianPhone)
           : "",
+        guardianEmail: values.guardianEmail.trim().toLowerCase(),
         notes: values.notes.trim(),
         ...(showEnrollment && {
           ...(editing
@@ -995,6 +1006,18 @@ export function StudentFormModal({
               {input("guardianPhone", {
                 type: "tel",
                 placeholder: "0722 000 000",
+              })}
+            </Field>
+            <Field
+              id={id("guardianEmail")}
+              label="Parent email"
+              error={errors.guardianEmail}
+              hint="Certificates will be sent here."
+              className="sm-full"
+            >
+              {input("guardianEmail", {
+                type: "email",
+                placeholder: "parent@example.com",
               })}
             </Field>
           </div>

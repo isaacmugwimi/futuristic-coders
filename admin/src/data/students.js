@@ -297,6 +297,7 @@ export function toUiStudent(row, weeksByProgram = new Map()) {
     fullName: row.full_name ?? "",
     guardianName: row.guardian_name,
     guardianPhone: row.guardian_phone,
+        guardianEmail: row.guardian_email,
     ageGroup: row.age_group,
     createdAt: String(row.created_at ?? ""),
 
