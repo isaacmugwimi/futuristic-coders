@@ -45,7 +45,8 @@ const buildEmail = (cert, recipient) => {
   const isParent = recipient.type === "parent";
   const greeting = recipient.name || (isParent ? "Parent/Guardian" : "there");
   const link = `${SITE_URL}/verify?code=${encodeURIComponent(cert.certificate_no)}`;
-  const logo = process.env.EMAIL_LOGO_URL;
+  const logo =
+    process.env.EMAIL_LOGO_URL || `${SITE_URL}/images/email-logo.png`;
 
   const headline = isParticipation
     ? "Well done for taking part!"
@@ -60,6 +61,12 @@ const buildEmail = (cert, recipient) => {
     ? "Thank you for trusting us with your child's learning journey."
     : "Keep building, keep learning. We can't wait to see what you create next.";
 
+  // Same sentence, with the student's name and course in bold.
+  const bold = (value) =>
+    `<strong style="color: #0b1450;">${escapeHtml(value)}</strong>`;
+  const who = isParent ? `${bold(cert.full_name)} has` : "you have";
+  const introHtml = `We are proud to share that ${who} ${achievement} ${bold(cert.program_title)}.`;
+
   const row = (title, value) => `
     <tr>
       <td style="padding: 6px 0; font-size: 13px; color: #667192;">${title}</td>
@@ -71,10 +78,9 @@ const buildEmail = (cert, recipient) => {
     <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0"
            style="max-width: 560px; margin: auto; background: #ffffff; border-radius: 14px; overflow: hidden;">
       <tr>
-        <td align="center" style="background: #0b1450; padding: 28px 24px; border-bottom: 4px solid #c9a14a;">
-          ${logo ? `<img src="${escapeHtml(logo)}" width="64" alt="" style="display: block; margin: 0 auto 10px;" />` : ""}
-          <div style="font-size: 22px; font-weight: bold; color: #ffffff;">Futuristic <span style="color: #5c9bff;">Coders</span></div>
-          <div style="margin-top: 6px; font-size: 11px; letter-spacing: 3px; color: #c9a14a;">INNOVATE &bull; BUILD &bull; LEAD</div>
+        <td align="center" bgcolor="#000000" style="background: #000000; padding: 20px; border-bottom: 4px solid #b81cff;">
+          <img src="${escapeHtml(logo)}" width="220" height="220" alt="Futuristic Coders: Innovate, Build, Lead"
+               style="display: block; margin: 0 auto; color: #ffffff; font-size: 18px;" />
         </td>
       </tr>
       <tr>
@@ -90,7 +96,7 @@ const buildEmail = (cert, recipient) => {
             </div>
           </div>
           <p style="margin: 0 0 12px;">Dear ${escapeHtml(greeting)},</p>
-          <p style="margin: 0;">${escapeHtml(intro)} The ${label} is attached to this email as a PDF.</p>
+          <p style="margin: 0;">${introHtml} The ${label} is attached to this email as a PDF.</p>
         </td>
       </tr>
       <tr>
