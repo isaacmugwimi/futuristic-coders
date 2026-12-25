@@ -10,9 +10,10 @@ import studentRoutes from "./routes/students/students.routes.js";
 import testimonialRoutes from "./routes/testimonial/testimonial.routes.js";
 import uploadRoutes from "./routes/uploads/upload.routes.js";
 import blogRoutes from "./routes/blogs/blogs.routes.js";
-import AppError from "./middleware/error/AppError.js";
 import registrationRoutes from "./routes/students/registration.routes.js";
-
+import certificateEmailRoutes from "./routes/students/certificateEmail.routes.js";
+import { authenticateUser } from "./middleware/auth/auth.middleware.js";
+import AppError from "./middleware/error/AppError.js";
 
 // import { resetDb } from "./database/config/resetUtilDb.js";
 
@@ -47,12 +48,22 @@ app.use(
 );
 
 // ============================================================================
-// BODY PARSERS & COOKIE PARSER
+// COOKIE PARSER & BODY PARSERS
 // ============================================================================
+
+// Must come first: authenticateUser below may read the cookies.
+app.use(cookieParser());
+
+// Certificate PDFs are bigger than 1mb. Only logged-in users get this limit.
+// Keep this ABOVE the general express.json().
+app.use(
+  "/api/certificate-emails/send-certificate-email",
+  authenticateUser,
+  express.json({ limit: "8mb" }),
+);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
 
 // ============================================================================
 // ROOT ROUTE
@@ -78,7 +89,9 @@ app.use("/api/testimonials", testimonialRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/blog", blogRoutes);
 app.use("/api/registrations", registrationRoutes);
+app.use("/api/certificate-emails", certificateEmailRoutes);
 // resetDb();
+
 // ============================================================================
 // NOT FOUND HANDLER
 // ============================================================================
