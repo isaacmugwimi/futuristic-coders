@@ -104,7 +104,6 @@ export const deleteEnrollment = async (enrollmentId, options = {}) => {
   return data;
 };
 
-
 // ============================================================================
 // STUDENTS — PAYMENTS
 // ============================================================================
@@ -137,7 +136,9 @@ export const updatePaymentStatus = async (paymentId, status) => {
 // params: search, status, method, programId, dateFrom, dateTo, sortBy,
 // sortOrder, page, limit
 export const getAllPayments = async (params = {}) => {
-  const { data } = await api.get(API_PATHS.STUDENTS.PAYMENTS.GET_ALL, { params });
+  const { data } = await api.get(API_PATHS.STUDENTS.PAYMENTS.GET_ALL, {
+    params,
+  });
   return data;
 };
 

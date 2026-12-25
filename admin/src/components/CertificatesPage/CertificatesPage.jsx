@@ -36,6 +36,7 @@ import {
   CertificateModal,
   Dialog,
 } from "../CertificateView/CertificateView";
+import SendCertificateModal from "../SendCertificateModal/SendCertificateModal";
 
 import {
   useAllStudents,
@@ -75,6 +76,7 @@ export default function CertificatesPage() {
   const [viewId, setViewId] = useState(null);
   const [issueIds, setIssueIds] = useState(null);
   const [issuing, setIssuing] = useState(false);
+  const [emailIds, setEmailIds] = useState(null); // null = popup closed
   const [dismissed, setDismissed] = useState(false); // closed a popup that was opened from the URL
   const [verifyInput, setVerifyInput] = useState("");
   const [verifyNumber, setVerifyNumber] = useState(""); // the number last submitted
@@ -552,6 +554,15 @@ export default function CertificatesPage() {
               Clear
             </button>
           )}
+          {list.some((s) => s.certificate) && (
+            <button
+              type="button"
+              className="cp-btn"
+              onClick={() => setEmailIds([])}
+            >
+              Email certificates
+            </button>
+          )}
           {pending.length > 0 && (
             <button
               type="button"
@@ -656,6 +667,13 @@ export default function CertificatesPage() {
                         </button>
                         <button
                           type="button"
+                          className="cp-btn"
+                          onClick={() => setEmailIds([s.id])}
+                        >
+                          Email
+                        </button>
+                        <button
+                          type="button"
                           className="cp-icon"
                           onClick={() =>
                             copy(
@@ -688,6 +706,13 @@ export default function CertificatesPage() {
       </section>
 
       {/* ---------- popups ---------- */}
+      {emailIds && (
+        <SendCertificateModal
+          students={list.filter((s) => s.certificate)}
+          initialIds={emailIds}
+          onClose={() => setEmailIds(null)}
+        />
+      )}
       {viewStudent && (
         <CertificateModal
           student={viewStudent}

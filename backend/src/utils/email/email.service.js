@@ -5,7 +5,7 @@ const BRAND_NAME = "Futuristic Coders";
 
 let resend;
 
-const getResend = () => {
+export const getResend = () => {
   if (!resend) {
     if (!process.env.RESEND_API_KEY) {
       throw new Error("RESEND_API_KEY is not set.");
@@ -17,7 +17,7 @@ const getResend = () => {
   return resend;
 };
 
-const escapeHtml = (str = "") =>
+export const escapeHtml = (str = "") =>
   String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

@@ -1,0 +1,106 @@
+/* SendCertificateModal.css. Prefix: scm- */
+.scm-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.scm-choices legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.scm-choices label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scm-all {
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #2f5bff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.scm-list {
+  max-height: 260px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.scm-list label {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #e4e8f3;
+}
+
+.scm-list span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scm-list small {
+  color: #667192;
+}
+
+.scm-list .scm-missing {
+  color: #b4233f;
+}
+
+.scm-list .scm-sent {
+  color: #12803f;
+}
+
+.scm-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(90deg, #14c0ff, #8b5cf6);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.scm-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.scm-done {
+  font-weight: 700;
+}
+
+.scm-errors {
+  color: #b4233f;
+  font-size: 0.86rem;
+}
+
+/* Drawn off screen at a fixed size, only to make the PDF. */
+.scm-stage {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: 1536px;
+}
+
+.scm-stage .cv-cert {
+  border-radius: 0;
+  box-shadow: none;
+}

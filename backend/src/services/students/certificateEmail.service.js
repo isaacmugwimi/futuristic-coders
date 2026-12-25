@@ -3,7 +3,7 @@ import {
   logCertificateEmail,
 } from "../../database/models/students/certificateEmail.model.js";
 // Adjust this path to where your email.service.js lives.
-import { getResend, escapeHtml } from "../email/email.service.js";
+import { getResend, escapeHtml } from "../../utils/email/email.service.js";
 import AppError from "../../middleware/error/AppError.js";
 
 const MAX_PDF_BYTES = 5 * 1024 * 1024;
