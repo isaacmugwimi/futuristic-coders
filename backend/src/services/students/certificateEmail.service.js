@@ -2,7 +2,6 @@ import {
   getCertificateForEmail,
   logCertificateEmail,
 } from "../../database/models/students/certificateEmail.model.js";
-// Adjust this path to where your email.service.js lives.
 import { getResend, escapeHtml } from "../../utils/email/email.service.js";
 import AppError from "../../middleware/error/AppError.js";
 
@@ -29,28 +28,122 @@ const pickRecipients = (cert, choice) => {
   });
 };
 
-const buildEmail = (cert, recipient) => {
-  const label =
-    cert.certificate_type === "participation"
-      ? "Certificate of Participation"
-      : "Certificate of Completion";
-  const greeting = recipient.name || "there";
-  const whose =
-    recipient.type === "parent" ? `${cert.full_name}'s` : "your";
-  const link = `${SITE_URL}/verify?code=${encodeURIComponent(cert.certificate_no)}`;
-  const line = `Attached is ${whose} ${label} for ${cert.program_title}.`;
+// A row of coloured confetti shapes (works in email apps, unlike animation).
+const confetti = (colors, middle) => {
+  const shapes = ["●", "▲", "■", "◆", "●", "▲"];
+  const spans = colors.map(
+    (color, i) => `<span style="color: ${color};">${shapes[i]}</span>`,
+  );
+  return `${spans.slice(0, 3).join("")} ${middle} ${spans.slice(3).join("")}`;
+};
 
-  return {
-    subject: `${label}: ${cert.full_name}`,
-    text: `Hi ${greeting},\n\n${line}\n\nVerify it here: ${link}\n\nFuturistic Coders`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px;">
-        <p>Hi ${escapeHtml(greeting)},</p>
-        <p>${escapeHtml(line)}</p>
-        <p><a href="${escapeHtml(link)}">Verify this certificate</a></p>
-        <p style="font-size: 12px; color: #999;">Futuristic Coders | Innovate. Build. Lead.</p>
-      </div>`,
-  };
+const buildEmail = (cert, recipient) => {
+  const isParticipation = cert.certificate_type === "participation";
+  const label = isParticipation
+    ? "Certificate of Participation"
+    : "Certificate of Completion";
+  const isParent = recipient.type === "parent";
+  const greeting = recipient.name || (isParent ? "Parent/Guardian" : "there");
+  const link = `${SITE_URL}/verify?code=${encodeURIComponent(cert.certificate_no)}`;
+  const logo = process.env.EMAIL_LOGO_URL;
+
+  const headline = isParticipation
+    ? "Well done for taking part!"
+    : "Congratulations!";
+  const achievement = isParticipation
+    ? "taken part in"
+    : "successfully completed";
+  const intro = isParent
+    ? `We are proud to share that ${cert.full_name} has ${achievement} ${cert.program_title}.`
+    : `We are proud to share that you have ${achievement} ${cert.program_title}.`;
+  const closing = isParent
+    ? "Thank you for trusting us with your child's learning journey."
+    : "Keep building, keep learning. We can't wait to see what you create next.";
+
+  const row = (title, value) => `
+    <tr>
+      <td style="padding: 6px 0; font-size: 13px; color: #667192;">${title}</td>
+      <td align="right" style="padding: 6px 0; font-size: 13px; font-weight: bold; color: #0b1450;">${escapeHtml(value)}</td>
+    </tr>`;
+
+  const html = `
+  <div style="background: #f3f5fb; padding: 32px 12px; font-family: Arial, Helvetica, sans-serif;">
+    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0"
+           style="max-width: 560px; margin: auto; background: #ffffff; border-radius: 14px; overflow: hidden;">
+      <tr>
+        <td align="center" style="background: #0b1450; padding: 28px 24px; border-bottom: 4px solid #c9a14a;">
+          ${logo ? `<img src="${escapeHtml(logo)}" width="64" alt="" style="display: block; margin: 0 auto 10px;" />` : ""}
+          <div style="font-size: 22px; font-weight: bold; color: #ffffff;">Futuristic <span style="color: #5c9bff;">Coders</span></div>
+          <div style="margin-top: 6px; font-size: 11px; letter-spacing: 3px; color: #c9a14a;">INNOVATE &bull; BUILD &bull; LEAD</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 32px 32px 8px; color: #2c3566; font-size: 15px; line-height: 1.6;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <div style="font-size: 18px; letter-spacing: 6px;">
+              ${confetti(["#ff4d8d", "#ffb400", "#14c0ff", "#8b5cf6", "#12a150", "#ff6b35"], "🎊")}
+            </div>
+            <div style="font-size: 44px; margin: 8px 0;">🎉🎓🎉</div>
+            <h1 style="margin: 0; font-size: 26px; color: #0b1450;">${headline}</h1>
+            <div style="font-size: 16px; letter-spacing: 6px; margin-top: 8px;">
+              ${confetti(["#8b5cf6", "#ff4d8d", "#14c0ff", "#ffb400", "#12a150", "#ff4d8d"], "✨")}
+            </div>
+          </div>
+          <p style="margin: 0 0 12px;">Dear ${escapeHtml(greeting)},</p>
+          <p style="margin: 0;">${escapeHtml(intro)} The ${label} is attached to this email as a PDF.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 16px 32px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                 style="background: #faf8f1; border: 1px solid #eadfbd; border-radius: 10px;">
+            <tr><td style="padding: 12px 18px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                ${row("Student", cert.full_name)}
+                ${row("Program", cert.program_title)}
+                ${row("Certificate No.", cert.certificate_no)}
+              </table>
+            </td></tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td align="center" style="padding: 8px 32px 24px;">
+          <a href="${escapeHtml(link)}"
+             style="display: inline-block; background: #1a6cff; color: #ffffff; text-decoration: none;
+                    font-weight: bold; font-size: 14px; padding: 13px 28px; border-radius: 8px;">
+            Verify certificate
+          </a>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 0 32px 28px; color: #2c3566; font-size: 14px; line-height: 1.6;">
+          <p style="margin: 0 0 16px;">${escapeHtml(closing)}</p>
+          <p style="margin: 0;">Warm regards,<br /><strong>The Futuristic Coders Team</strong></p>
+        </td>
+      </tr>
+      <tr>
+        <td align="center" style="background: #fafbff; border-top: 1px solid #e4e8f3; padding: 18px 24px; font-size: 12px; color: #8a93ad;">
+          Questions? Just reply to this email.
+        </td>
+      </tr>
+    </table>
+  </div>`;
+
+  const text = `${headline}
+
+Dear ${greeting},
+
+${intro} The ${label} is attached as a PDF.
+
+Certificate No: ${cert.certificate_no}
+Verify it here: ${link}
+
+${closing}
+
+The Futuristic Coders Team`;
+
+  return { subject: `🎉 ${label}: ${cert.full_name}`, text, html };
 };
 
 export const sendCertificateEmailService = async (data, user) => {
