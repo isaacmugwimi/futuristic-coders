@@ -297,4 +297,8 @@ export const API_PATHS = {
   UPLOADS: {
     IMAGE: "/api/uploads/image",
   },
+  CERTIFICATE_EMAILS: {
+    SEND: "/api/certificate-emails/send-certificate-email",
+    STATUSES: "/api/certificate-emails/get-email-statuses",
+  },
 };

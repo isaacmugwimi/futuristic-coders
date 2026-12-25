@@ -272,3 +272,16 @@ export const deleteAssessment = async (assessmentId) => {
   );
   return data;
 };
+
+
+export const sendCertificateEmail = async (payload) => {
+  const { data } = await api.post(API_PATHS.CERTIFICATE_EMAILS.SEND, payload, {
+    timeout: 60000,
+  });
+  return data;
+};
+
+export const getEmailStatuses = async () => {
+  const { data } = await api.get(API_PATHS.CERTIFICATE_EMAILS.STATUSES);
+  return data;
+};

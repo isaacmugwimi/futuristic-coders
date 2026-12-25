@@ -17,6 +17,8 @@ import {
   getEnrollmentAssessments,
   getAllPayments,
   getPaymentStats,
+  getEmailStatuses
+
 } from "@/src/services/students/student.service";
 
 // Fees, balances and attendance change often, so data goes stale faster
@@ -225,4 +227,10 @@ export const usePaymentStats = () =>
     queryKey: ["payments", "stats"],
     queryFn: getPaymentStats,
     staleTime: STALE_TIME,
+  });
+
+export const useEmailStatuses = () =>
+  useQuery({
+    queryKey: ["certificate-emails"],
+    queryFn: getEmailStatuses,
   });

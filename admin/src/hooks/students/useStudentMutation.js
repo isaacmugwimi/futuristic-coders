@@ -21,6 +21,7 @@ import {
   createAssessment,
   updateAssessment,
   deleteAssessment,
+    sendCertificateEmail,
 } from "@/src/services/students/student.service";
 
 // ============================================================================
@@ -370,5 +371,16 @@ export const useDeleteAssessment = () => {
         queryKey: ["enrollments", "assessments"],
       });
     },
+  });
+};
+
+
+export const useSendCertificateEmail = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: sendCertificateEmail,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["certificate-emails"] }),
   });
 };
