@@ -8,8 +8,7 @@ import AppError from "../../middleware/error/AppError.js";
 const MAX_PDF_BYTES = 5 * 1024 * 1024;
 const SITE_URL =
   process.env.PUBLIC_SITE_URL || "https://futuristiccoders.co.ke";
-const REPLY_TO =
-  process.env.EMAIL_REPLY_TO || "admin@futuristiccoders.co.ke";
+const REPLY_TO = process.env.EMAIL_REPLY_TO || "admin@futuristiccoders.co.ke";
 
 // "parent" | "student" | "both" -> the addresses to send to, without repeats.
 const pickRecipients = (cert, choice) => {
@@ -86,14 +85,9 @@ const buildEmail = (cert, recipient) => {
       <tr>
         <td style="padding: 32px 32px 8px; color: #2c3566; font-size: 15px; line-height: 1.6;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <div style="font-size: 18px; letter-spacing: 6px;">
-              ${confetti(["#ff4d8d", "#ffb400", "#14c0ff", "#8b5cf6", "#12a150", "#ff6b35"], "🎊")}
-            </div>
-            <div style="font-size: 44px; margin: 8px 0;">🎉🎓🎉</div>
-            <h1 style="margin: 0; font-size: 26px; color: #0b1450;">${headline}</h1>
-            <div style="font-size: 16px; letter-spacing: 6px; margin-top: 8px;">
-              ${confetti(["#8b5cf6", "#ff4d8d", "#14c0ff", "#ffb400", "#12a150", "#ff4d8d"], "✨")}
-            </div>
+            <img src="${SITE_URL}/images/confetti.gif" width="100%" alt="🎉"
+                 style="display: block; width: 100%; max-width: 496px; margin: 0 auto;" />
+            <h1 style="margin: 8px 0 0; font-size: 26px; color: #0b1450;">🎓 ${headline}</h1>
           </div>
           <p style="margin: 0 0 12px;">Dear ${escapeHtml(greeting)},</p>
           <p style="margin: 0;">${introHtml} The ${label} is attached to this email as a PDF.</p>
@@ -185,9 +179,7 @@ export const sendCertificateEmailService = async (data, user) => {
         to: recipient.email,
         replyTo: REPLY_TO,
         ...buildEmail(cert, recipient),
-        attachments: [
-          { filename: `${cert.certificate_no}.pdf`, content: pdf },
-        ],
+        attachments: [{ filename: `${cert.certificate_no}.pdf`, content: pdf }],
       });
       if (error) failure = error.message;
       else providerId = sent?.id ?? null;
