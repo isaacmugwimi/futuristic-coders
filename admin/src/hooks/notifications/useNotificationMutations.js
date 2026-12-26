@@ -1,7 +1,7 @@
 "use client"
 
 import { sendNotification } from "@/src/services/notifications/notification.service"
-import { useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 // Send notification
 
