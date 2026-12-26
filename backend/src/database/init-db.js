@@ -1,4 +1,5 @@
 import { createBlogTables } from "./models/blogs/blogs.model.js";
+import { createNotificationTables } from "./models/notifications/notification.model.js";
 import { createProgramTables } from "./models/programs/program.model.js";
 import { createCertificateEmailTables } from "./models/students/certificateEmail.model.js";
 import { createRegistrationTables } from "./models/students/registration.model.js";
@@ -16,6 +17,7 @@ export const initDb = async () => {
     await createStudentTables();
     await createRegistrationTables();
     await createCertificateEmailTables()
+    await createNotificationTables()
     await createTestimonialTables();
     await createBlogTables();
 
