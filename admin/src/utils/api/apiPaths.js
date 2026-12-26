@@ -2,8 +2,7 @@
 // BASE URL
 // ============================================================================
 
-// Next.js exposes env vars through process.env (import.meta.env is Vite only).
-// If this app is Vite, use import.meta.env.VITE_API_URL instead.
+
 export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // ============================================================================
@@ -297,8 +296,20 @@ export const API_PATHS = {
   UPLOADS: {
     IMAGE: "/api/uploads/image",
   },
+
   CERTIFICATE_EMAILS: {
     SEND: "/api/certificate-emails/send-certificate-email",
     STATUSES: "/api/certificate-emails/get-email-statuses",
   },
+
+  // ==========================================================================
+  // NOTIFICATIONS
+  // ==========================================================================
+
+  NOTIFICATIONS:{
+    GET_ALL:"/api/notifications/get-all-notifications",
+    SEND:"/api/notifications/send-notification"
+
+  }
+
 };
