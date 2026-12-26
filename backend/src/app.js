@@ -6,7 +6,7 @@ import healthRoutes from "./routes/health.routes/health.route.js";
 import authRoutes from "./routes/auth/auth.routes.js";
 import userRoutes from "./routes/users/user.routes.js";
 import programRoutes from "./routes/programs/program.routes.js";
-import notificationRoutes from "./routes/notifications/notification.routes";
+import notificationRoutes from "./routes/notifications/notification.routes.js";
 import studentRoutes from "./routes/students/students.routes.js";
 import testimonialRoutes from "./routes/testimonial/testimonial.routes.js";
 import uploadRoutes from "./routes/uploads/upload.routes.js";

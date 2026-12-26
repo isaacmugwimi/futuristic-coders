@@ -36,7 +36,8 @@ export const createNotificationTables = async () => {
 // ─────────────────────────────────────────────
 
 export const createNotification = async (data) => {
-  const { subject, message, audience, recipient_count, status, created_by } = data;
+  const { subject, message, audience, recipient_count, status, created_by } =
+    data;
 
   const result = await query(
     `INSERT INTO notifications (
@@ -62,4 +63,24 @@ export const getAllNotifications = async () => {
   );
 
   return result.rows;
+};
+
+export const findRecipientEmails = async (audience) => {
+  const columns = {
+    parents: ["guardian_email"],
+    students: ["email"],
+    both: ["guardian_email", "email"],
+  }[audience];
+  const sql = columns
+    .map(
+      (column) => `
+  SELECT LOWER(TRIM(${column})) AS email
+  FROM students
+  WHERE TRIM(${column}) <> ''
+`,
+    )
+    .join(" UNION ");
+
+  const result = await query(sql);
+  return result.rows.map((row) => row.email);
 };

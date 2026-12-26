@@ -1,0 +1,56 @@
+.compose-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compose-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.compose-form input,
+.compose-form select,
+.compose-form textarea {
+  font: inherit;
+  padding: 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #c9c9d6;
+  border-radius: 6px;
+}
+
+.compose-form button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #6d28d9;
+  border-radius: 6px;
+}
+
+.compose-form__template {
+  align-self: flex-start;
+  padding: 6px 12px;
+  color: inherit;
+  background: transparent;
+}
+
+.compose-form__send {
+  padding: 12px;
+  color: #fff;
+  background: #6d28d9;
+}
+
+.compose-form__send:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.compose-form__success {
+  color: #15803d;
+}
+
+.compose-form__error {
+  color: #b91c1c;
+}
