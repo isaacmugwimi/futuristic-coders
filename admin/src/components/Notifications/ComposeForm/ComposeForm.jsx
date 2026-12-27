@@ -2,7 +2,7 @@
 
 import { useSendNotification } from "@/src/hooks/notifications/useNotificationMutations";
 import { useState } from "react";
-import "./ComposeForm.css"
+import "./ComposeForm.css";
 
 const EMPTY = {
   audience: "parents",
@@ -47,6 +47,66 @@ export default function ComposeForm() {
           <option value="custom"> one email address</option>
         </select>
       </label>
+
+      {form.audience === "custom" && (
+        <label>
+          Email address
+          <input
+            type="email"
+            name="customEmail"
+            id=""
+            value={form.customeEmail}
+            onChange={handleChange}
+            required
+          />
+        </label>
+      )}
+
+      <button
+        type="button"
+        className="compose-form__template"
+        onClick={() =>
+          setForm((current) => ({ ...current, ...PROGRESS_REPORT }))
+        }
+      >
+        Use progress report template
+      </button>
+      <label>
+        Subject
+        <input
+          type="subject"
+          name="customEmail"
+          id=""
+          value={form.subject}
+          onChange={handleChange}
+          maxLength={200}
+          required
+        />
+      </label>
+
+      <label>
+        Message
+        <textarea
+          name="message"
+          id=""
+          cols="30"
+          rows="10"
+          value={form.message}
+          onChange={handleChange}
+          required
+        />
+      </label>
+
+      {data && (
+        <p role="status" className="compose-form__success">
+          {data.message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="compose-form__error">
+          {error.response?.data?.message ?? "Could not send the email."}
+        </p>
+      )}
     </form>
   );
 }
