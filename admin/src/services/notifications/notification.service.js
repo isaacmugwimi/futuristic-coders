@@ -7,7 +7,7 @@ export const getAllNotifications= async()=>{
 }
 
 
-export const sendNotification= async()=>{
-    const {data} = await api.pst(API_PATHS.NOTIFICATIONS.SEND, notificationData)
+export const sendNotification= async(notificationData)=>{
+    const {data} = await api.post(API_PATHS.NOTIFICATIONS.SEND, notificationData)
     return data
 }
