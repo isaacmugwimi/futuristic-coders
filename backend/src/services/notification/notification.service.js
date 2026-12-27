@@ -5,6 +5,7 @@ import {
   findRecipientEmails,
 } from "../../database/models/notifications/notification.model.js";
 import AppError from "../../middleware/error/AppError.js";
+import { notificationEmail } from "./notificationEmail.js";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const AUDIENCES = ["parents", "students", "both", "custom"];
@@ -24,9 +25,6 @@ const assertAdmin = (user) => {
   }
 };
 
-const escapeHtml = (text) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 // ============================================================
 // SEND NOTIFICATION
 // ============================================================
@@ -44,6 +42,9 @@ export const sendNotificationService = async (data, user) => {
   if (!message) {
     throw new AppError("A message is required.", 400);
   }
+  if (/\[[^\]]+\]/.test(`${subject} ${message}`)) {
+    throw new AppError("Fill in the [bracketed] parts before sending.", 400);
+  }
   if (!AUDIENCES.includes(audience)) {
     throw new AppError("Invalid audience.", 400);
   }
@@ -60,7 +61,7 @@ export const sendNotificationService = async (data, user) => {
     throw new AppError("You can send to at most 100 recipients at once.", 400);
   }
 
-  const html = `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`;
+  const html = notificationEmail({ subject, message });
 
   const { error } = await resend.batch.send(
     recipients.map((email) => ({
