@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
   getAnalytics,
+  getProgramStudents,
   getProgression,
 } from "@/src/services/analytics/analytics.service";
 
@@ -43,12 +44,7 @@ export const useProgression = (params = {}) => {
 export const useProgramStudents = (programId) =>
   useQuery({
     queryKey: ["analytics", "program-students", programId],
-    queryFn: async () => {
-      const { data } = await api.get(
-        API_PATHS.STUDENTS.ENROLLMENTS.GET_BY_PROGRAM(programId),
-      );
-      return data;
-    },
+    queryFn: () => getProgramStudents(programId),
     enabled: Boolean(programId),
     staleTime: STALE_TIME,
   });

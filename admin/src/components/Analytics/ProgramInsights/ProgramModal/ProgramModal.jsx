@@ -13,6 +13,7 @@ export default function ProgramModal({
   const ref = useRef(null);
 
   const { data, isLoading, error } = useProgramStudents(program.id);
+  if (error) console.error("STUDENTS FAILED:", error);
   const students = data?.data ?? [];
 
   // showModal() gives Escape-to-close and keeps focus inside the dialog

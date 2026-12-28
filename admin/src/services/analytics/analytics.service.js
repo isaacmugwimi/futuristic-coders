@@ -12,3 +12,11 @@ export const getProgression = async (params) => {
   });
   return data;
 };
+
+
+export const getProgramStudents = async (programId) => {
+  const { data } = await api.get(
+    API_PATHS.STUDENTS.ENROLLMENTS.GET_BY_PROGRAM(programId),
+  );
+  return data;
+};
