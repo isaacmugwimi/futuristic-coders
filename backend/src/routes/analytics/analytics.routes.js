@@ -1,0 +1,33 @@
+import { Router } from "express";
+
+import {
+  getAnalytics,
+  getProgression,
+} from "../../controller/analytics/analytics.controller.js";
+
+import {
+  authenticateUser,
+  authorizeRoles,
+} from "../../middleware/auth/auth.middleware.js";
+
+const router = Router();
+
+// ======================================
+// ANALYTICS ROUTES: admin and owner only
+// ======================================
+
+router.get(
+  "/get-analytics",
+  authenticateUser,
+  authorizeRoles("admin", "owner"),
+  getAnalytics,
+);
+
+router.get(
+  "/get-progression",
+  authenticateUser,
+  authorizeRoles("admin", "owner"),
+  getProgression,
+);
+
+export default router;
