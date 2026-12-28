@@ -1,96 +1,192 @@
 .progression {
-  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  animation: progression-in 0.45s ease both;
+}
+.progression::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #4c1d95, #8b5cf6, #22d3ee);
 }
 .progression h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 16px;
-  font-size: 1.15rem;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 1.2rem;
 }
+.progression h2 svg {
+  box-sizing: content-box;
+  padding: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #4c1d95, #8b5cf6);
+  border-radius: 12px;
+}
+
+/* Program pickers */
 .progression__pickers {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px;
+  gap: 14px;
+  padding: 18px;
+  background: #f8f7ff;
+  border-radius: 16px;
 }
 .progression__pickers label {
   display: flex;
   flex: 1 1 220px;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   font-weight: 600;
 }
 .progression__pickers select {
   width: 100%;
-  padding: 10px;
+  padding: 11px 12px;
   font: inherit;
   color: inherit;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.progression__pickers select:hover,
+.progression__pickers select:focus-visible {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
 }
 .progression__pickers > svg {
-  margin-bottom: 10px;
-  color: var(--accent);
+  box-sizing: content-box;
+  padding: 9px;
+  margin-bottom: 2px;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 50%;
 }
+
+/* Stat tiles */
 .progression__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
 }
 .progression__stats div {
-  padding: 14px;
-  background: #f5f3ff;
-  border-radius: 12px;
+  --tone: #6d28d9;
+  padding: 16px;
+  background: color-mix(in srgb, var(--tone) 8%, #fff);
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, #fff);
+  border-radius: 16px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  animation: progression-in 0.4s both;
+}
+.progression__stats div:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.progression__stats div:nth-child(2) {
+  --tone: #15803d;
+  animation-delay: 0.06s;
+}
+.progression__stats div:nth-child(3) {
+  --tone: #2563eb;
+  animation-delay: 0.12s;
+}
+.progression__stats div:nth-child(4) {
+  --tone: #b45309;
+  animation-delay: 0.18s;
 }
 .progression__stats dt {
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--tone);
 }
 .progression__stats dd {
-  margin: 4px 0 0;
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--accent);
+  margin: 6px 0 0;
+  font-size: 1.8rem;
+  font-weight: 800;
 }
+
+/* Tabs and copy button */
 .progression__bar,
 .progression__bar > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .progression__bar {
   justify-content: space-between;
+  align-items: center;
 }
-.analytics .progression__bar button[aria-pressed="true"] {
+.progression__bar > div {
+  padding: 5px;
+  background: #f5f3ff;
+  border-radius: 14px;
+}
+.analytics .progression__bar > div button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.analytics .progression__bar > div button[aria-pressed="true"] {
   color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(120deg, #4c1d95, #7c3aed);
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.35);
 }
-.progression__bar button:disabled {
-  opacity: 0.5;
+.analytics .progression__bar > button {
+  color: var(--accent);
+  border-color: #c4b5fd;
+  font-weight: 600;
+}
+.analytics .progression__bar > button:hover:not(:disabled) {
+  background: #f5f3ff;
+}
+.analytics .progression__bar button:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Student cards */
 .progression ul {
   list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  max-height: 420px;
+  margin: 14px 0 0;
+  padding: 2px;
+  max-height: 440px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .progression li {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
   overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.progression li:hover {
+  background: #f8f7ff;
+  border-color: #c4b5fd;
 }
 .progression li strong {
   flex: 1 1 160px;
@@ -99,15 +195,44 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 .progression__avatar {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
   color: #fff;
-  background: var(--accent);
   font-weight: 700;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #4c1d95, #8b5cf6);
+  border-radius: 50%;
+}
+
+@keyframes progression-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (max-width: 520px) {
+  .progression {
+    padding: 18px 12px;
+  }
+  .progression__pickers > svg {
+    display: none;
+  }
+  .progression__bar > div,
+  .progression__bar > button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progression,
+  .progression * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

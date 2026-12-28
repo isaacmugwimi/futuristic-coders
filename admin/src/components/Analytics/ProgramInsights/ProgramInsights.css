@@ -1,9 +1,22 @@
 .insights {
-  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  animation: insights-in 0.45s ease both;
 }
+.insights::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #4c1d95, #8b5cf6, #22d3ee);
+}
+
+/* Header and segmented tabs */
 .insights header {
   display: flex;
   flex-wrap: wrap;
@@ -12,50 +25,143 @@
   gap: 12px;
 }
 .insights h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+}
+.insights h2::before {
+  content: "";
+  width: 6px;
+  height: 22px;
+  border-radius: 99px;
+  background: linear-gradient(#8b5cf6, #4c1d95);
 }
 .insights__tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+  padding: 5px;
+  background: #f5f3ff;
+  border-radius: 14px;
+}
+.analytics .insights__tabs button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+.analytics .insights__tabs button:hover {
+  color: var(--accent);
+  transform: translateY(-1px);
 }
 .analytics .insights__tabs button[aria-pressed="true"] {
   color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(120deg, #4c1d95, #7c3aed);
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.35);
 }
-.insights ul {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+
+/* Chart */
+.insights .recharts-responsive-container {
+  padding: 8px 0;
 }
-.insights li > div:first-child {
+.insights .recharts-cartesian-grid line {
+  stroke: #e9e5f8;
+}
+.insights .recharts-cartesian-axis-line,
+.insights .recharts-cartesian-axis-tick-line {
+  stroke: transparent;
+}
+.insights .recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
+.insights .recharts-bar-rectangle {
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.insights .recharts-bar-rectangle:hover {
+  filter: brightness(1.2) drop-shadow(0 4px 8px rgba(109, 40, 217, 0.4));
+}
+.insights .recharts-tooltip-cursor {
+  fill: rgba(139, 92, 246, 0.08);
+}
+.insights .recharts-default-tooltip {
+  border: 0 !important;
+  border-radius: 12px;
+  padding: 12px 14px !important;
+  color: #fff;
+  background: #0b1030 !important;
+  box-shadow: 0 12px 28px rgba(11, 16, 48, 0.3);
+}
+.insights .recharts-tooltip-item {
+  color: #c4b5fd !important;
+}
+.insights .recharts-surface:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* "View details" picker */
+.insights > label {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+  font-weight: 600;
+  color: var(--muted);
 }
-.insights__track {
-  height: 10px;
-  overflow: hidden;
-  background: #f1f5f9;
-  border-radius: 99px;
+.insights > label select {
+  max-width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
-.insights__track div {
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #4c1d95, #8b5cf6);
-  transition: width 0.5s ease;
+.insights > label select:hover,
+.insights > label select:focus-visible {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
 }
+
 .insights__empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 36px 0;
   color: var(--muted);
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+}
+
+@keyframes insights-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (max-width: 520px) {
+  .insights {
+    padding: 18px 12px;
+  }
+  .insights > label {
+    justify-content: stretch;
+  }
+  .insights > label select {
+    width: 100%;
+  }
 }

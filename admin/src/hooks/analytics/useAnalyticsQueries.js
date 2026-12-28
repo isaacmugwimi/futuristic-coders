@@ -38,3 +38,17 @@ export const useProgression = (params = {}) => {
     staleTime: STALE_TIME,
   });
 };
+
+
+export const useProgramStudents = (programId) =>
+  useQuery({
+    queryKey: ["analytics", "program-students", programId],
+    queryFn: async () => {
+      const { data } = await api.get(
+        API_PATHS.STUDENTS.ENROLLMENTS.GET_BY_PROGRAM(programId),
+      );
+      return data;
+    },
+    enabled: Boolean(programId),
+    staleTime: STALE_TIME,
+  });
