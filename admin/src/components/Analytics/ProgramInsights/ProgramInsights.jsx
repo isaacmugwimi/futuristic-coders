@@ -10,7 +10,9 @@ import {
 } from "recharts";
 import { useState } from "react";
 import { Activity, GraduationCap, Inbox, Wallet } from "lucide-react";
+// import ProgramModal from "./ProgramModal";
 import "./ProgramInsights.css";
+import ProgramModal from "./ProgramModal/ProgramModal";
 
 const VIEWS = {
   students: { label: "Students", icon: GraduationCap },
@@ -25,6 +27,8 @@ export default function ProgramInsights({
   isLoading,
 }) {
   const [view, setView] = useState("students");
+  const [selectedId, setSelectedId] = useState(null);
+  const selected = programs.find((p) => p.id === selectedId);
 
   const rows = {
     students: programs.map((p) => ({
@@ -108,11 +112,33 @@ export default function ProgramInsights({
                 fill="#6d28d9"
                 radius={[0, 8, 8, 0]}
                 barSize={22}
+                cursor="pointer"
+                onClick={(bar)=>setSelectedId(bar.payload?.id ?? bar.id)}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
       )}
+      {rows.length > 0 && (
+  <label>
+    View details{" "}
+    <select value="" onChange={(e) => setSelectedId(e.target.value)}>
+      <option value="" disabled>Choose a program</option>
+      {rows.map((row) => (
+        <option key={row.id} value={row.id}>{row.title}</option>
+      ))}
+    </select>
+  </label>
+)}
+
+{selected && (
+  <ProgramModal
+    program={selected}
+    revenue={revenue.find((r) => r.id === selected.id)}
+    attendance={attendance.find((a) => a.id === selected.id)}
+    onClose={() => setSelectedId(null)}
+  />
+)}
     </section>
   );
 }

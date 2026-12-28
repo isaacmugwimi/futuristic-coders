@@ -1,0 +1,69 @@
+.program-modal {
+  width: min(520px, calc(100% - 24px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+}
+.program-modal::backdrop {
+  background: rgba(11, 16, 48, 0.6);
+  backdrop-filter: blur(3px);
+}
+.program-modal__body {
+  padding: 22px;
+}
+.program-modal header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.program-modal h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.program-modal dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.program-modal dl div {
+  padding: 14px;
+  background: #f5f3ff;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.program-modal dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.program-modal dd {
+  margin: 6px 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.program-modal p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px;
+}
+.program-modal__track {
+  height: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+  border-radius: 99px;
+}
+.program-modal__track div {
+  height: 100%;
+  background: linear-gradient(90deg, #4c1d95, #8b5cf6);
+  border-radius: 99px;
+}
