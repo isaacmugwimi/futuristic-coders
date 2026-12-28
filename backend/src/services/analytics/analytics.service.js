@@ -41,17 +41,17 @@ const readFilters = ({ from, to } = {}) => {
 };
 
 // Dashboard
-export const getAnalyticsSerivice = async (queryParams, user) => {
+export const getAnalyticsService = async (queryParams, user) => {
   assertAdmin(user);
   const filters = readFilters(queryParams);
 
-  const [overvierw, programs, revenue, attendance] = await Promise.all([
+  const [overview, programs, revenue, attendance] = await Promise.all([
     getOverview(filters),
     getProgramTotals(filters),
     getRevenueByProgram(filters),
     getAttendanceByProgram(filters),
   ]);
-  return { overvierw, programs, revenue, attendance };
+  return { overview, programs, revenue, attendance };
 };
 
 // Progression
