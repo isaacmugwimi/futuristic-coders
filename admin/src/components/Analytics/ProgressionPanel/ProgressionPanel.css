@@ -1,0 +1,113 @@
+.progression {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.progression h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+}
+.progression__pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.progression__pickers label {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+.progression__pickers select {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.progression__pickers > svg {
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.progression__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.progression__stats div {
+  padding: 14px;
+  background: #f5f3ff;
+  border-radius: 12px;
+}
+.progression__stats dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.progression__stats dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.progression__bar,
+.progression__bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.progression__bar {
+  justify-content: space-between;
+}
+.analytics .progression__bar button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.progression__bar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.progression ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.progression li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.progression li strong {
+  flex: 1 1 160px;
+}
+.progression li > span:not(.progression__avatar) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.progression__avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--accent);
+  font-weight: 700;
+}
