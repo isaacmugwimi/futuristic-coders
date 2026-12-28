@@ -1,5 +1,13 @@
 "use client";
-
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useState } from "react";
 import { Activity, GraduationCap, Inbox, Wallet } from "lucide-react";
 import "./ProgramInsights.css";
@@ -70,19 +78,41 @@ export default function ProgramInsights({
         </p>
       )}
 
-      <ul>
-        {rows.map((row) => (
-          <li key={row.id}>
-            <div>
-              <span>{row.title}</span>
-              <strong>{row.text}</strong>
-            </div>
-            <div className="insights__track">
-              <div style={{ width: `${(row.value / max) * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      {rows.length > 0 && (
+        <div style={{ marginTop: 18 }}>
+          <ResponsiveContainer
+            width="100%"
+            height={Math.max(220, rows.length * 56)}
+          >
+            <BarChart data={rows} layout="vertical" margin={{ right: 24 }}>
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={view === "attendance" ? [0, 100] : [0, "auto"]}
+                allowDecimals={false}
+              />
+              <YAxis
+                type="category"
+                dataKey="title"
+                width={150}
+                tick={{ fontSize: 12 }}
+              />
+              <Tooltip
+                formatter={(value, name, item) => [
+                  item.payload.text,
+                  VIEWS[view].label,
+                ]}
+              />
+              <Bar
+                dataKey="value"
+                fill="#6d28d9"
+                radius={[0, 8, 8, 0]}
+                barSize={22}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </section>
   );
 }
