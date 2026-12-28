@@ -1,13 +1,15 @@
 import {
   LayoutDashboard,
   Users,
-    UserPlus,
+  UserPlus,
   BookOpen,
   FileText,
   CreditCard,
   Award,
   MessageSquareQuote,
   Settings,
+  Bell,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 export const MAIN_NAV = [
@@ -24,7 +26,7 @@ export const MAIN_NAV = [
     subtitle: "Track progress and performance",
     icon: Users,
   },
-    {
+  {
     href: "/dashboard/registrations",
     label: "Registrations",
     subtitle: "Review requests from the website",
@@ -48,12 +50,28 @@ export const MAIN_NAV = [
     subtitle: "Monitor transactions and invoices",
     icon: CreditCard,
   },
+
+  {
+    href: "/dashboard/analytics",
+    label: "Analytics",
+    subtitle: "View academy performance and reports",
+    icon: ChartNoAxesCombined,
+  },
+
   {
     href: "/dashboard/certificates",
     label: "Certificates",
     subtitle: "Generate and verify certificates",
     icon: Award,
   },
+
+  {
+    href: "/dashboard/notifications",
+    label: "Notifications",
+    subtitle: "Send and manage notifications",
+    icon: Bell,
+  },
+
   {
     href: "/dashboard/testimonials",
     label: "Testimonials",
