@@ -79,7 +79,7 @@ export default function ProgramModal({
         </div>
         <h4>Enrollments, all dates</h4>
         {isLoading && <p>Loading students…</p>}
-        {error && <p role="alert">Could not load the students.</p>}
+        {error && <p role="alert">Could not load the students: {error.message}</p>}
         {!isLoading && !error && !students.length && <p>No students yet.</p>}
 
         <ul className="program-modal__students">
