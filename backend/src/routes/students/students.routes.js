@@ -182,7 +182,7 @@ router.get(
 router.get(
   "/get-program-enrollments/:programId",
   authenticateUser,
-  authorizeRoles("admin"),
+  authorizeRoles("admin","owner"),
   validate(enrollmentProgramParamsSchema, "params"),
   getProgramEnrollments,
 );
