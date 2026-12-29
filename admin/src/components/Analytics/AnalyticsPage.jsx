@@ -13,10 +13,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAnalytics } from "@/src/hooks/analytics/useAnalyticsQueries";
+import OutstandingFees from "./OutstandingFees/OutstandingFees";
 import ProgramInsights from "./ProgramInsights/ProgramInsights";
 import ProgressionPanel from "./ProgressionPanel/ProgressionPanel";
 import "./AnalyticsPage.css";
-import OutstandingFees from "./OutstandingFees/OutstandingFees";
 
 const toDate = (date) => date.toLocaleDateString("en-CA"); // YYYY-MM-DD
 
@@ -49,6 +49,7 @@ export default function AnalyticsPage() {
     programs = [],
     revenue = [],
     attendance = [],
+    trend = [],
   } = data?.data ?? {};
 
   const totalRevenue = revenue.reduce(
@@ -58,7 +59,7 @@ export default function AnalyticsPage() {
   const rated = attendance.filter((row) => row.attendance_percentage !== null);
   const avgAttendance = rated.length
     ? Math.round(
-        rated.reduce((s, r) => s + Number(r.attendance_percentage), 0) /
+        rated.reduce((sum, row) => sum + Number(row.attendance_percentage), 0) /
           rated.length,
       )
     : null;
@@ -191,14 +192,17 @@ export default function AnalyticsPage() {
           </article>
         ))}
       </section>
+
       <OutstandingFees />
 
       <ProgramInsights
         programs={programs}
         revenue={revenue}
         attendance={attendance}
+        trend={trend}
         isLoading={isLoading}
       />
+
       <ProgressionPanel programs={programs} filters={filters} />
     </div>
   );
