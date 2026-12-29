@@ -1,29 +1,40 @@
 "use client";
+
+import { useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { useState } from "react";
-import { Activity, GraduationCap, Inbox, Wallet } from "lucide-react";
-// import ProgramModal from "./ProgramModal";
-import "./ProgramInsights.css";
+import {
+  Activity,
+  GraduationCap,
+  Inbox,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import ProgramModal from "./ProgramModal/ProgramModal";
+import "./ProgramInsights.css";
 
 const VIEWS = {
   students: { label: "Students", icon: GraduationCap },
   revenue: { label: "Revenue", icon: Wallet },
   attendance: { label: "Attendance", icon: Activity },
+  trend: { label: "Trend", icon: TrendingUp },
 };
 
 export default function ProgramInsights({
   programs,
   revenue,
   attendance,
+  trend = [],
   isLoading,
 }) {
   const [view, setView] = useState("students");
@@ -52,10 +63,10 @@ export default function ProgramInsights({
         text: `${a.attendance_percentage}%`,
       }))
       .sort((a, b) => b.value - a.value),
+    trend,
   }[view];
 
-  const max =
-    view === "attendance" ? 100 : Math.max(1, ...rows.map((r) => r.value));
+  const isTrend = view === "trend";
 
   return (
     <section className="insights">
@@ -82,7 +93,7 @@ export default function ProgramInsights({
         </p>
       )}
 
-      {rows.length > 0 && (
+      {!isTrend && rows.length > 0 && (
         <div style={{ marginTop: 18 }}>
           <ResponsiveContainer
             width="100%"
@@ -113,32 +124,66 @@ export default function ProgramInsights({
                 radius={[0, 8, 8, 0]}
                 barSize={22}
                 cursor="pointer"
-                onClick={(bar)=>setSelectedId(bar.payload?.id ?? bar.id)}
+                onClick={(bar) => setSelectedId(bar.payload?.id ?? bar.id)}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
       )}
-      {rows.length > 0 && (
-  <label>
-    View details{" "}
-    <select value="" onChange={(e) => setSelectedId(e.target.value)}>
-      <option value="" disabled>Choose a program</option>
-      {rows.map((row) => (
-        <option key={row.id} value={row.id}>{row.title}</option>
-      ))}
-    </select>
-  </label>
-)}
 
-{selected && (
-  <ProgramModal
-    program={selected}
-    revenue={revenue.find((r) => r.id === selected.id)}
-    attendance={attendance.find((a) => a.id === selected.id)}
-    onClose={() => setSelectedId(null)}
-  />
-)}
+      {isTrend && rows.length > 0 && (
+        <div style={{ marginTop: 18 }}>
+          <ResponsiveContainer width="100%" height={320}>
+            <LineChart data={rows} margin={{ top: 18 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+              <YAxis yAxisId="count" allowDecimals={false} width={32} />
+              <YAxis yAxisId="money" orientation="right" width={60} />
+              <Tooltip />
+              <Legend />
+              <Line
+                yAxisId="count"
+                dataKey="enrollments"
+                name="Enrollments"
+                stroke="#8b5cf6"
+                strokeWidth={3}
+              />
+              <Line
+                yAxisId="money"
+                dataKey="revenue"
+                name="Revenue (KSh)"
+                stroke="#d97706"
+                strokeWidth={3}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      {!isTrend && rows.length > 0 && (
+        <label>
+          View details{" "}
+          <select value="" onChange={(e) => setSelectedId(e.target.value)}>
+            <option value="" disabled>
+              Choose a program
+            </option>
+            {rows.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {selected && (
+        <ProgramModal
+          program={selected}
+          revenue={revenue.find((r) => r.id === selected.id)}
+          attendance={attendance.find((a) => a.id === selected.id)}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
     </section>
   );
 }
