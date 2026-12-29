@@ -1,0 +1,223 @@
+.analytics .fees-card {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  padding: 22px;
+  text-align: left;
+  color: #fff;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #7c2d12, #b45309);
+  transition: transform 0.2s;
+}
+.analytics .fees-card:hover {
+  transform: translateY(-2px);
+}
+.fees-card__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.fees-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.fees-card__text strong {
+  font-size: 1.8rem;
+}
+.fees-modal {
+  width: min(760px, 94vw);
+  max-height: 88vh;
+  margin: auto;
+  padding: 22px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 18px;
+  overflow-y: auto;
+}
+.fees-modal::backdrop {
+  background: rgba(11, 16, 48, 0.6);
+  backdrop-filter: blur(3px);
+}
+.fees-modal header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.fees-modal h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.fees-modal header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.fees-modal__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.fees-modal__tools label {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.fees-modal__tools input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  font: inherit;
+  border: 0;
+  background: transparent;
+}
+.fees-modal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fees-modal ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fees-modal li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.fees-modal li div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fees-modal li span {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.fees-modal__amounts {
+  align-items: flex-end;
+  margin-left: auto;
+}
+.fees-modal__amounts > strong {
+  color: #b45309;
+  font-size: 1.15rem;
+}
+.fees-modal progress {
+  width: 160px;
+  height: 8px;
+  accent-color: #15803d;
+}
+
+/* Slide in */
+.fees-modal[open] {
+  animation: fees-slide 0.28s ease-out;
+}
+@keyframes fees-slide {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.fees-modal__strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff7ed;
+  border-radius: 14px;
+}
+.fees-modal__strip div {
+  display: flex;
+  flex-direction: column;
+}
+.fees-modal__strip span,
+.fees-modal__strip small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.fees-modal__strip strong {
+  font-size: 1.25rem;
+}
+.fees-modal__strip progress,
+.fees-modal__strip small {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.fees-modal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.analytics .fees-modal__chips button[aria-pressed="true"] {
+  color: #fff;
+  background: #b45309;
+  border-color: #b45309;
+}
+.fees-modal__chips select {
+  margin-left: auto;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.fees-modal li {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+.fees-modal li > div:not(.fees-modal__amounts) {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.fees-modal li .fees-modal__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(135deg, #4c1d95, #8b5cf6);
+}
+.fees-modal__whatsapp {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 99px;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fees-modal[open] {
+    animation: none;
+  }
+}

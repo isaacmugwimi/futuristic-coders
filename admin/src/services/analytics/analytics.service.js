@@ -20,3 +20,8 @@ export const getProgramStudents = async (programId) => {
   );
   return data;
 };
+
+export const getOutstandingFees = async () => {
+  const { data } = await api.get(API_PATHS.ANALYTICS.GET_OUTSTANDING_FEES);
+  return data;
+};

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
   getAnalytics,
+  getOutstandingFees,
   getProgramStudents,
   getProgression,
 } from "@/src/services/analytics/analytics.service";
@@ -46,5 +47,16 @@ export const useProgramStudents = (programId) =>
     queryKey: ["analytics", "program-students", programId],
     queryFn: () => getProgramStudents(programId),
     enabled: Boolean(programId),
+    staleTime: STALE_TIME,
+  });
+
+  // ============================================================================
+// OUTSTANDING FEES
+// ============================================================================
+
+export const useOutstandingFees = () =>
+  useQuery({
+    queryKey: ["analytics", "outstanding-fees"],
+    queryFn: getOutstandingFees,
     staleTime: STALE_TIME,
   });

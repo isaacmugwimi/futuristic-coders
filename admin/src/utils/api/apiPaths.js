@@ -322,5 +322,7 @@ export const API_PATHS = {
     // Query params: fromProgramId, toProgramId, from?, to?
     // Response: { summary, students }
     GET_PROGRESSION: "/api/analytics/get-progression",
+    // Response: { summary, records }
+    GET_OUTSTANDING_FEES: "/api/analytics/get-outstanding-fees",
   },
 };
