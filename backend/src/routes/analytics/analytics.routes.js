@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   getAnalytics,
   getProgression,
+  getOutstandingFees,
 } from "../../controller/analytics/analytics.controller.js";
 
 import {
@@ -28,6 +29,13 @@ router.get(
   authenticateUser,
   authorizeRoles("admin", "owner"),
   getProgression,
+);
+
+router.get(
+  "/get-outstanding-fees",
+  authenticateUser,
+  authorizeRoles("admin", "owner"),
+  getOutstandingFees,
 );
 
 export default router;

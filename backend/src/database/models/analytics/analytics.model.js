@@ -94,3 +94,39 @@ export const getAttendanceByProgram = async (filters) => {
   );
   return result.rows;
 };
+
+
+// ============================================================
+// OUTSTANDING FEES
+// ============================================================
+
+export const getOutstandingFees = async () => {
+  const result = await query(
+    `SELECT
+      e.id AS enrollment_id,
+      s.id AS student_id,
+      s.full_name,
+      s.guardian_name,
+      s.guardian_email,
+      s.guardian_phone,
+      p.title AS program,
+      e.status,
+      e.enrolled_on,
+      e.agreed_fee,
+      COALESCE(pay.amount_paid, 0) AS amount_paid,
+      e.agreed_fee - COALESCE(pay.amount_paid, 0) AS balance
+    FROM student_enrollments e
+    JOIN students s ON s.id = e.student_id
+    JOIN programs p ON p.id = e.program_id
+    LEFT JOIN (
+      SELECT enrollment_id, SUM(amount) AS amount_paid
+      FROM student_payments
+      WHERE status = 'successful'
+      GROUP BY enrollment_id
+    ) pay ON pay.enrollment_id = e.id
+    WHERE e.status <> 'dropped'
+      AND e.agreed_fee > COALESCE(pay.amount_paid, 0)
+    ORDER BY balance DESC, s.full_name`,
+  );
+  return result.rows;
+};

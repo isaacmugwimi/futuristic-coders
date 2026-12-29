@@ -34,3 +34,19 @@ export const getProgression = asyncHandler(async (req, res) => {
     data: progression,
   });
 });
+
+
+// ============================================================
+// GET OUTSTANDING FEES
+// ============================================================
+
+export const getOutstandingFees = asyncHandler(async (req, res) => {
+  const outstanding = await analyticsService.getOutstandingFeesService(
+    req.user,
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: outstanding,
+  });
+});

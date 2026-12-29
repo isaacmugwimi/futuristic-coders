@@ -4,6 +4,7 @@ import {
   getProgression,
   getRevenueByProgram,
   getAttendanceByProgram,
+  getOutstandingFees,
 } from "../../database/models/analytics/analytics.model.js";
 import AppError from "../../middleware/error/AppError.js";
 
@@ -75,5 +76,25 @@ export const getProgressionService = async (queryParams, user) => {
       continued: students.filter((s) => s.continued).length,
     },
     students,
+  };
+};
+
+// Outstanding fees
+export const getOutstandingFeesService = async (user) => {
+  assertAdmin(user);
+  const records = await getOutstandingFees();
+
+  const totalCents = records.reduce(
+    (sum, row) => sum + Math.round(Number(row.balance) * 100),
+    0,
+  );
+
+  return {
+    summary: {
+      totalOutstanding: totalCents / 100,
+      studentsOwing: new Set(records.map((row) => row.student_id)).size,
+      unpaidEnrollments: records.length,
+    },
+    records,
   };
 };
