@@ -134,6 +134,7 @@
   padding: 5px;
   background: #f5f3ff;
   border-radius: 14px;
+  margin-right: auto;
 }
 .analytics .progression__bar > div button {
   background: transparent;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Copy, Mail, Phone, Route } from "lucide-react";
+import { ArrowRight, Check, Copy, Mail, Phone, Route, Download } from "lucide-react";
 import { useProgression } from "@/src/hooks/analytics/useAnalyticsQueries";
 import "./ProgressionPanel.css";
 
@@ -12,6 +12,37 @@ const TABS = {
   },
   continued: { label: "Continued", match: (s) => s.continued },
   all: { label: "Everyone", match: () => true },
+};
+
+const csvCell = (value) => {
+  let text = String(value ?? "");
+  // Stops Excel running formulas or dropping the 0 in phone numbers
+  if (/^[=+\-@0]/.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
+
+const downloadCsv = (students, fileName) => {
+  const rows = [
+    ["Student", "Parent", "Parent email", "Parent phone", "Completed", "Continued"],
+    ...students.map((s) => [
+      s.full_name,
+      s.guardian_name,
+      s.guardian_email,
+      s.guardian_phone,
+      s.completed ? "Yes" : "No",
+      s.continued ? "Yes" : "No",
+    ]),
+  ];
+
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
 };
 
 export default function ProgressionPanel({ programs, filters }) {
@@ -122,6 +153,9 @@ export default function ProgressionPanel({ programs, filters }) {
                 <Copy size={16} />
               )}
               {copied && copied === emails ? "Copied" : "Copy parent emails"}
+            </button>
+            <button type="button" disabled={!visible.length} onClick={()=>downloadCsv(visible,`students-${tab}.csv`)} >
+              <Download size={16}/> Export CSV
             </button>
           </div>
 

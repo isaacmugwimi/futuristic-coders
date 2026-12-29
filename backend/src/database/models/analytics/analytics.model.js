@@ -45,7 +45,7 @@ export const getProgramTotals = async (filters) => {
 
 export const getProgression = async (fromId, toId, filters) => {
   const result = await query(
-    `SELECT s.id, s.full_name, s.guardian_email, s.guardian_phone,
+    `SELECT s.id, s.full_name, s.guardian_name, s.guardian_email, s.guardian_phone,
       bool_or(e.status = 'completed') AS completed,
       EXISTS (
         SELECT 1 FROM student_enrollments n
