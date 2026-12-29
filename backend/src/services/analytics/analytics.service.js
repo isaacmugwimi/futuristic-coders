@@ -5,6 +5,7 @@ import {
   getRevenueByProgram,
   getAttendanceByProgram,
   getOutstandingFees,
+  getMonthlyTrend,
 } from "../../database/models/analytics/analytics.model.js";
 import AppError from "../../middleware/error/AppError.js";
 
@@ -46,13 +47,14 @@ export const getAnalyticsService = async (queryParams, user) => {
   assertAdmin(user);
   const filters = readFilters(queryParams);
 
-  const [overview, programs, revenue, attendance] = await Promise.all([
+  const [overview, programs, revenue, attendance, trend] = await Promise.all([
     getOverview(filters),
     getProgramTotals(filters),
     getRevenueByProgram(filters),
     getAttendanceByProgram(filters),
+    getMonthlyTrend(filters),
   ]);
-  return { overview, programs, revenue, attendance };
+  return { overview, programs, revenue, attendance, trend };
 };
 
 // Progression

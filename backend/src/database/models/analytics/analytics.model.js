@@ -130,3 +130,36 @@ export const getOutstandingFees = async () => {
   );
   return result.rows;
 };
+
+
+export const getMonthlyTrend = async (filters) => {
+  const result = await query(
+    `WITH enrolled AS (
+      SELECT date_trunc('month', enrolled_on::timestamp) AS month, COUNT(*)::int AS total
+      FROM student_enrollments
+      WHERE ${inRange("enrolled_on")}
+      GROUP BY 1
+    ),
+    paid AS (
+      SELECT date_trunc('month', sp.paid_at AT TIME ZONE 'Africa/Nairobi') AS month,
+        SUM(sp.amount) AS total
+      FROM student_payments sp
+      WHERE sp.status = 'successful' AND ${inRange(PAID_ON)}
+      GROUP BY 1
+    ),
+    bounds AS (
+      SELECT MIN(month) AS first, MAX(month) AS last
+      FROM (SELECT month FROM enrolled UNION ALL SELECT month FROM paid) x
+    )
+    SELECT to_char(m.month, 'Mon YYYY') AS month,
+      COALESCE(e.total, 0) AS enrollments,
+      COALESCE(p.total, 0)::float AS revenue
+    FROM bounds b
+    CROSS JOIN LATERAL generate_series(b.first, b.last, interval '1 month') AS m(month)
+    LEFT JOIN enrolled e ON e.month = m.month
+    LEFT JOIN paid p ON p.month = m.month
+    ORDER BY m.month`,
+    range(filters),
+  );
+  return result.rows;
+};
