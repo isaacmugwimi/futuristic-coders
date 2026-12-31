@@ -7,12 +7,12 @@
   padding: 6px 24px;
   font-size: 0.72rem;
   line-height: 1.4;
-  color: var(--dash-muted, #667192);
- background: #fff;
-  border-top: 2px solid transparent;
-  border-image: linear-gradient(90deg, #14c0ff, #8b5cf6) 1;
+  color: var(--dash-side-text, rgba(255, 255, 255, 0.72));
+  background: var(--dash-side, #090e26);
+  border-top: 1px solid var(--dash-side-line, rgba(255, 255, 255, 0.08));
 }
+
 .af b {
   font-weight: 600;
-    color: #6d28d9;
+  color: #fff;
 }
