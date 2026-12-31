@@ -3,9 +3,16 @@
 import "./ProgramModal.css";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ChevronRight, Download, Search } from "lucide-react";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  ChevronRight,
+  Download,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import { useProgramStudents } from "@/src/hooks/analytics/useAnalyticsQueries";
-import StudentQuickView from "./StudentQuickView//StudentQuickView";
+import StudentQuickView from "./StudentQuickView/StudentQuickView";
 import {
   certificateEligibility,
   listOf,
@@ -57,6 +64,10 @@ export default function ProgramModal({
   const [result, setResult] = useState("");
   const [sendList, setSendList] = useState(null);
   const issue = useIssueCertificate();
+  const queryClient = useQueryClient();
+  const fetching = useIsFetching() > 0;
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(8);
   const [target, setTarget] = useState(null); // the dashboard content area
 
   // Swap the analytics page for this one; sidebar and header stay put.
@@ -90,7 +101,11 @@ export default function ProgramModal({
         ? a.full_name.localeCompare(b.full_name)
         : Number(b.balance) - Number(a.balance),
     );
-  // Only rows you can currently see are acted on.
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const current = Math.min(page, pages);
+  const shown = rows.slice((current - 1) * size, current * size);
+
+  // Actions cover ticked students that match the search and filter, on any page.
   const selected = rows.filter((s) => picked.has(s.id));
   const records = selected.map(full).filter(Boolean);
   const issued = records.filter((r) => r.certificate);
@@ -159,6 +174,15 @@ export default function ProgramModal({
         <button type="button" onClick={onClose}>
           <ArrowLeft size={16} /> Back to analytics
         </button>
+        <button
+          type="button"
+          className="pp__refresh"
+          disabled={fetching}
+          onClick={() => queryClient.refetchQueries({ type: "active" })}
+        >
+          <RefreshCw size={16} className={fetching ? "pp__spin" : ""} />
+          {fetching ? "Refreshing…" : "Refresh"}
+        </button>
         <h2>{program.title}</h2>
       </header>
 
@@ -187,7 +211,10 @@ export default function ProgramModal({
             <input
               type="search"
               value={term}
-              onChange={(e) => setTerm(e.target.value)}
+              onChange={(e) => {
+                setTerm(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search student"
               aria-label="Search student"
             />
@@ -197,14 +224,20 @@ export default function ProgramModal({
               key={key}
               type="button"
               aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
+              onClick={() => {
+                setFilter(key);
+                setPage(1);
+              }}
             >
               {label} ({students.filter(match).length})
             </button>
           ))}
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setPage(1);
+            }}
             aria-label="Sort"
           >
             <option value="name">Sort by name</option>
@@ -265,7 +298,7 @@ export default function ProgramModal({
         )}
 
         <ul className="pp__list">
-          {rows.map((s) => (
+          {shown.map((s) => (
             <li key={s.id}>
               <input
                 type="checkbox"
@@ -287,7 +320,53 @@ export default function ProgramModal({
             </li>
           ))}
         </ul>
+
+        {rows.length > 0 && (
+          <nav className="pp__pages" aria-label="Pagination">
+            <span>
+              Showing {(current - 1) * size + 1}–
+              {(current - 1) * size + shown.length} of {rows.length}
+            </span>
+            <select
+              value={size}
+              onChange={(e) => {
+                setSize(Number(e.target.value));
+                setPage(1);
+              }}
+              aria-label="Rows per page"
+            >
+              {[8, 16, 32].map((n) => (
+                <option key={n} value={n}>
+                  {n} per page
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={current === 1}
+              onClick={() => setPage(current - 1)}
+            >
+              Previous
+            </button>
+            <b>
+              {current} / {pages}
+            </b>
+            <button
+              type="button"
+              disabled={current === pages}
+              onClick={() => setPage(current + 1)}
+            >
+              Next
+            </button>
+          </nav>
+        )}
       </div>
+
+      <footer className="pp__foot">
+        <b>Futuristic Coders</b>
+        <span>Innovate | Build | Lead</span>
+        <span>© {new Date().getFullYear()} Admin Portal</span>
+      </footer>
 
       {sendList && (
         <SendCertificateModal
