@@ -1,230 +1,172 @@
-.program-modal {
-  width: min(600px, calc(100% - 24px));
-  max-height: min(88vh, 760px);
-  margin: auto;
-  padding: 0;
+.pp {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
   overflow-y: auto;
-  overscroll-behavior: contain;
-  color: var(--ink);
-  background: #fff;
+  background: #f3f5fb;
+  color: #0b1030;
+  animation: pp-in 0.3s ease-out;
+}
+.pp__hero {
+  padding: 24px clamp(16px, 4vw, 48px) 64px;
+  color: #fff;
+  background: linear-gradient(120deg, #0b1030, #4c1d95 60%, #7c3aed);
+}
+.pp__hero button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
   border: 0;
-  border-radius: 22px;
-  box-shadow: 0 30px 80px rgba(11, 16, 48, 0.45);
+  border-radius: 10px;
+  cursor: pointer;
 }
-.program-modal[open] {
-  animation: modal-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+.pp__hero h2 {
+  margin: 18px 0 0;
+  font-size: 2rem;
 }
-.program-modal::backdrop {
-  background: rgba(11, 16, 48, 0.65);
-  backdrop-filter: blur(6px);
+.pp__body {
+  max-width: 1200px;
+  margin: -40px auto 0;
+  padding: 0 16px 40px;
 }
-.program-modal__body {
-  padding: 0 24px 24px;
-}
-
-/* Sticky gradient header */
-.program-modal header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 0 -24px;
-  padding: 24px;
-  color: #fff;
-  background:
-    radial-gradient(
-      circle at 90% 0,
-      rgba(255, 255, 255, 0.22),
-      transparent 45%
-    ),
-    linear-gradient(120deg, #0b1030, #4c1d95 60%, #7c3aed);
-}
-.program-modal h3 {
-  margin: 0;
-  font-size: 1.3rem;
-  line-height: 1.3;
-}
-.program-modal header button {
-  flex-shrink: 0;
+.pp__stats {
   display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  transition:
-    transform 0.25s,
-    background 0.25s;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 0 0 20px;
 }
-.program-modal header button:hover {
-  background: rgba(255, 255, 255, 0.28);
-  transform: rotate(90deg);
-}
-
-/* Stat tiles, each with its own colour */
-.program-modal dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 20px 0;
-}
-.program-modal dl div {
-  --tone: #6d28d9;
-  padding: 16px;
-  overflow-wrap: anywhere;
-  background: color-mix(in srgb, var(--tone) 8%, #fff);
-  border: 1px solid color-mix(in srgb, var(--tone) 20%, #fff);
+.pp__stats div {
+  padding: 18px;
+  background: #fff;
+  border-top: 4px solid #7c3aed;
   border-radius: 16px;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-  animation: rise 0.4s both;
+  box-shadow: 0 8px 24px rgba(30, 20, 90, 0.1);
 }
-.program-modal dl div:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px color-mix(in srgb, var(--tone) 22%, transparent);
+.pp__stats div:nth-child(2) {
+  border-color: #15803d;
 }
-.program-modal dl div:nth-child(2) {
-  --tone: #15803d;
-  animation-delay: 0.06s;
+.pp__stats div:nth-child(3) {
+  border-color: #d97706;
 }
-.program-modal dl div:nth-child(3) {
-  --tone: #b45309;
-  animation-delay: 0.12s;
+.pp__stats div:nth-child(4) {
+  border-color: #0f766e;
 }
-.program-modal dl div:nth-child(4) {
-  --tone: #0f766e;
-  animation-delay: 0.18s;
-}
-.program-modal dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.pp__stats dt {
+  color: #667192;
   font-size: 0.85rem;
-  color: var(--tone);
 }
-.program-modal dd {
-  margin: 8px 0 0;
-  font-size: 1.5rem;
+.pp__stats dd {
+  margin: 6px 0 0;
+  font-size: 1.6rem;
   font-weight: 800;
 }
-
-/* Completion bar */
-.program-modal p {
+.pp__tools {
   display: flex;
-  justify-content: space-between;
-  margin: 0 0 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
 }
-.program-modal__track {
-  height: 12px;
-  overflow: hidden;
-  background: #f1f5f9;
-  border-radius: 99px;
+.pp__tools label {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #e4e8f3;
+  border-radius: 10px;
 }
-.program-modal__track div {
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #4c1d95, #8b5cf6, #22d3ee);
-  animation: fill 0.8s 0.2s ease-out both;
+.pp__tools input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  font: inherit;
+  border: 0;
 }
-
-/* Student list */
-.program-modal h4 {
-  margin: 24px 0 10px;
-  font-size: 1rem;
+.pp__tools > button,
+.pp__tools select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #e4e8f3;
+  border-radius: 10px;
+  cursor: pointer;
 }
-.program-modal__students {
-  list-style: none;
+.pp__tools > button[aria-pressed="true"] {
+  color: #fff;
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+.pp__list {
+  display: grid;
+  gap: 8px;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  list-style: none;
 }
-.program-modal__students li {
+.pp__list button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 12px;
+  grid-template-columns: minmax(0, 2fr) 1fr 1fr 110px 20px;
+  gap: 12px;
   align-items: center;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
+  width: 100%;
+  padding: 16px;
+  font: inherit;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e4e8f3;
   border-radius: 12px;
+  cursor: pointer;
   transition:
-    background 0.2s,
-    transform 0.2s;
+    transform 0.15s,
+    border-color 0.15s;
 }
-.program-modal__students li:hover {
-  background: #f8f7ff;
-  transform: translateX(3px);
+.pp__list button:hover {
+  transform: translateX(4px);
+  border-color: #8b5cf6;
 }
-.program-modal__students strong {
-  overflow-wrap: anywhere;
-}
-.program-modal__students span {
-  --pill: #6d28d9;
+.pp__list em {
   padding: 3px 10px;
-  font-size: 0.78rem;
+  text-align: center;
+  font-style: normal;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: capitalize;
-  color: var(--pill);
-  background: color-mix(in srgb, var(--pill) 12%, #fff);
+  color: #6d28d9;
+  background: #f0eaff;
   border-radius: 99px;
 }
-.program-modal__students span[data-status="active"] {
-  --pill: #2563eb;
+.pp__list em[data-status="completed"] {
+  color: #15803d;
+  background: #e4f8ee;
 }
-.program-modal__students span[data-status="completed"] {
-  --pill: #15803d;
+.pp__owes {
+  color: #b45309;
+  font-weight: 700;
 }
-.program-modal__students span[data-status="on_hold"] {
-  --pill: #b45309;
-}
-.program-modal__students span[data-status="dropped"] {
-  --pill: #e11d48;
-}
-.program-modal__students small {
-  grid-column: 1 / -1;
-  color: var(--muted);
-}
-
-@keyframes modal-in {
+@keyframes pp-in {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
+    transform: translateY(20px);
   }
 }
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+@media (max-width: 640px) {
+  .pp__list button {
+    grid-template-columns: 1fr auto;
   }
-}
-@keyframes fill {
-  from {
-    width: 0;
-  }
-}
-
-/* Phones: slide up as a bottom sheet */
-@media (max-width: 520px) {
-  .program-modal {
-    width: 100%;
-    max-width: 100%;
-    margin: auto 0 0;
-    border-radius: 22px 22px 0 0;
+  .pp__list button svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .program-modal,
-  .program-modal * {
-    animation: none !important;
-    transition: none !important;
+  .pp {
+    animation: none;
   }
 }

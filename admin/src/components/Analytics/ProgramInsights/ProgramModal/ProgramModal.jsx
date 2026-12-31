@@ -1,8 +1,24 @@
 "use client";
-import { useProgramStudents } from "@/src/hooks/analytics/useAnalyticsQueries";
-import { useEffect, useRef } from "react";
-import { Activity, BadgeCheck, Users, Wallet, X } from "lucide-react";
+
 import "./ProgramModal.css";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, ChevronRight, Download, Search } from "lucide-react";
+import { useProgramStudents } from "@/src/hooks/analytics/useAnalyticsQueries";
+import StudentQuickView from "./StudentQuickView/StudentQuickView";
+// import StudentQuickView from "./StudentQuickView";
+
+const money = (v) => `KSh ${Number(v ?? 0).toLocaleString("en-KE")}`;
+const FILTERS = {
+  all: ["All", () => true],
+  active: ["Active", (s) => s.status === "active"],
+  completed: ["Completed", (s) => s.status === "completed"],
+  owing: ["Owing fees", (s) => Number(s.balance) > 0],
+};
+const csvCell = (v) => {
+  const t = String(v ?? "");
+  return `"${(/^[=+\-@]/.test(t) ? `'${t}` : t).replaceAll('"', '""')}"`;
+};
 
 export default function ProgramModal({
   program,
@@ -10,94 +26,148 @@ export default function ProgramModal({
   attendance,
   onClose,
 }) {
-  const ref = useRef(null);
-
   const { data, isLoading, error } = useProgramStudents(program.id);
-  if (error) console.error("STUDENTS FAILED:", error);
   const students = data?.data ?? [];
+  const [term, setTerm] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("name");
+  const [open, setOpen] = useState(null); // the clicked student
 
-  // showModal() gives Escape-to-close and keeps focus inside the dialog
   useEffect(() => {
-    if (!ref.current.open) ref.current.showModal();
-  }, []);
+    const onKey = (e) => e.key === "Escape" && !open && onClose();
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
 
+  const rows = students
+    .filter(FILTERS[filter][1])
+    .filter((s) => s.full_name.toLowerCase().includes(term.toLowerCase()))
+    .sort((a, b) =>
+      sort === "name"
+        ? a.full_name.localeCompare(b.full_name)
+        : Number(b.balance) - Number(a.balance),
+    );
   const rate = program.students
     ? Math.round((program.completed / program.students) * 100)
     : 0;
-  const percentage = attendance?.attendance_percentage;
+  const attended = attendance?.attendance_percentage;
 
-  const stats = [
-    { label: "Students", value: program.students, icon: Users },
-    { label: "Completed", value: program.completed, icon: BadgeCheck },
-    {
-      label: "Revenue",
-      value: `KSh ${Number(revenue?.revenue ?? 0).toLocaleString("en-KE")}`,
-      icon: Wallet,
-    },
-    {
-      label: "Attendance",
-      value: percentage == null ? "No records" : `${percentage}%`,
-      icon: Activity,
-    },
-  ];
+  const download = () => {
+    const lines = [
+      ["Name", "Status", "Guardian phone", "Balance"],
+      ...rows.map((s) => [s.full_name, s.status, s.guardian_phone, s.balance]),
+    ];
+    const url = URL.createObjectURL(
+      new Blob(
+        ["\uFEFF" + lines.map((l) => l.map(csvCell).join(",")).join("\r\n")],
+        { type: "text/csv" },
+      ),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${program.title}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
-  return (
-    <dialog
-      ref={ref}
-      className="program-modal"
-      aria-labelledby="program-modal-title"
-      onClose={onClose}
-      onClick={(event) => event.target === ref.current && ref.current.close()}
+  return createPortal(
+    <div
+      className="pp"
+      role="dialog"
+      aria-modal="true"
+      aria-label={program.title}
     >
-      <div className="program-modal__body">
-        <header>
-          <h3 id="program-modal-title">{program.title}</h3>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={() => ref.current.close()}
-          >
-            <X size={18} />
-          </button>
-        </header>
+      <header className="pp__hero">
+        <button type="button" onClick={onClose} autoFocus>
+          <ArrowLeft size={16} /> Back to analytics
+        </button>
+        <h2>{program.title}</h2>
+      </header>
 
-        <dl>
-          {stats.map(({ label, value, icon: Icon }) => (
+      <main className="pp__body">
+        <dl className="pp__stats">
+          {[
+            ["Students", program.students],
+            ["Completed", `${program.completed} (${rate}%)`],
+            ["Revenue", money(revenue?.revenue)],
+            ["Attendance", attended == null ? "No records" : `${attended}%`],
+          ].map(([label, value]) => (
             <div key={label}>
-              <dt>
-                <Icon size={16} /> {label}
-              </dt>
+              <dt>{label}</dt>
               <dd>{value}</dd>
             </div>
           ))}
         </dl>
 
-        <p>
-          Completion rate <strong>{rate}%</strong>
-        </p>
-        <div className="program-modal__track">
-          <div style={{ width: `${rate}%` }} />
+        <div className="pp__tools">
+          <label>
+            <Search size={16} />
+            <input
+              type="search"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              placeholder="Search student"
+              aria-label="Search student"
+            />
+          </label>
+          {Object.entries(FILTERS).map(([key, [label, match]]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+            >
+              {label} ({students.filter(match).length})
+            </button>
+          ))}
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort"
+          >
+            <option value="name">Sort by name</option>
+            <option value="balance">Highest balance</option>
+          </select>
+          <button type="button" onClick={download} disabled={!rows.length}>
+            <Download size={16} /> CSV
+          </button>
         </div>
-        <h4>Enrollments, all dates</h4>
-        {isLoading && <p>Loading students…</p>}
-        {error && <p role="alert">Could not load the students: {error.message}</p>}
-        {!isLoading && !error && !students.length && <p>No students yet.</p>}
 
-        <ul className="program-modal__students">
-          {students.map((s) => (
+        {isLoading && <p>Loading students…</p>}
+        {error && (
+          <p role="alert">Could not load the students: {error.message}</p>
+        )}
+        {!isLoading && !error && !rows.length && <p>No students match.</p>}
+
+        <ul className="pp__list">
+          {rows.map((s) => (
             <li key={s.id}>
-              <strong>{s.full_name}</strong>
-              <span data-status={s.status}>
-                {s.status.replace("_", " ")}
-              </span>{" "}
-              <small>
-                {s.guardian_phone || "No phone"}, balance KSh{" "}
-                {Number(s.balance).toLocaleString("en-KE")}
-              </small>
+              <button type="button" onClick={() => setOpen(s)}>
+                <b>{s.full_name}</b>
+                <span>{s.guardian_phone || "No phone"}</span>
+                <span className={Number(s.balance) > 0 ? "pp__owes" : ""}>
+                  {money(s.balance)}
+                </span>
+                <em data-status={s.status}>{s.status.replace("_", " ")}</em>
+                <ChevronRight size={18} />
+              </button>
             </li>
           ))}
         </ul>
-      </div>
-    </dialog>
+      </main>
+
+      {open && (
+        <StudentQuickView
+          row={open}
+          program={program}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </div>,
+    document.body,
   );
 }
