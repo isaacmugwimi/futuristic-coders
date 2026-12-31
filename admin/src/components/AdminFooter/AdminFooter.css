@@ -1,12 +1,16 @@
 .af {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
-  padding: 20px 24px;
-  color: #c7c9e8;
-  background: #0b1030;
+  gap: 4px 16px;
+  padding: 6px 24px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--dash-muted, #667192);
+  background: var(--dash-bg, #f3f5fb);
+  border-top: 1px solid var(--dash-line, #e4e8f3);
 }
 .af b {
-  color: #fff;
+  font-weight: 600;
 }
