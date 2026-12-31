@@ -742,3 +742,69 @@
     transition: none;
   }
 }
+
+/* ----- banner ----- */
+.cp-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px;
+  color: #fff;
+  background: #2e1065;
+  border-radius: 18px;
+}
+.cp-banner__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+}
+.cp-banner h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.cp-banner p {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+.cp-banner__rules {
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.cp-banner__rules summary {
+  width: fit-content;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cp-banner a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ----- floating export button ----- */
+.cp-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 56px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #6d3ff0;
+  border: 0;
+  border-radius: 99px;
+  box-shadow: 0 12px 28px rgba(46, 16, 101, 0.4);
+  cursor: pointer;
+}
+/* lift it clear of the open bar */
+.cp-fab.is-open {
+  bottom: 140px;
+}

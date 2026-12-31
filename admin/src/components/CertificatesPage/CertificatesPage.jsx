@@ -15,7 +15,7 @@ import {
   GraduationCap,
   Handshake,
   Hourglass,
-  Info,
+  Download,
   ScanSearch,
   Search,
   X,
@@ -85,6 +85,7 @@ export default function CertificatesPage() {
   const [verifyNumber, setVerifyNumber] = useState(""); // the number last submitted
   const [toast, setToast] = useState(null);
   const [picked, setPicked] = useState(() => new Set());
+  const [showTools, setShowTools] = useState(false);
 
   // Checks the submitted number against the backend (public endpoint).
   const verifyQuery = useVerifyCertificate(verifyNumber);
@@ -316,24 +317,30 @@ export default function CertificatesPage() {
   /* ---------------- render ---------------- */
   return (
     <div className="cp">
-      <div className="cp-rule" role="note">
-        <Info size={18} aria-hidden="true" />
+      <header className="cp-banner">
+        <span className="cp-banner__icon">
+          <Award size={30} aria-hidden="true" />
+        </span>
         <div>
-          <p>
-            <strong>Certificate of Completion:</strong> for students who
-            finished their program.
-          </p>
-          <p>
-            <strong>Certificate of Participation:</strong> for students who
-            didn&apos;t finish but have paid in full and are no longer learning
-            (on hold, dropped, or their program period has ended).
-          </p>
-          <p>
-            Mark enrollments as completed on the{" "}
-            <Link href="/dashboard/enrollments">Enrollments page</Link>.
-          </p>
+          <h2>Certificates</h2>
+          <p>Issue, share and verify your students&apos; achievements.</p>
+          <details className="cp-banner__rules">
+            <summary>Who gets a certificate?</summary>
+            <p>
+              <strong>Completion:</strong> students who finished their program.
+            </p>
+            <p>
+              <strong>Participation:</strong> students who didn&apos;t finish
+              but have paid in full and are no longer learning (on hold,
+              dropped, or their program period has ended).
+            </p>
+            <p>
+              Mark enrollments as completed on the{" "}
+              <Link href="/dashboard/enrollments">Enrollments page</Link>.
+            </p>
+          </details>
         </div>
-      </div>
+      </header>
 
       <section className="cp-stats" aria-label="Certificates summary">
         <article className="cp-stat">
@@ -735,13 +742,32 @@ export default function CertificatesPage() {
           </ul>
         )}
 
-        <CertificateTools
-          list={list}
-          picked={picked}
-          setPicked={setPicked}
-          onIssue={setIssueIds}
-        />
+        {/* The bar appears only when students are picked or Export is open */}
+        {(showTools || picked.size > 0) && (
+          <CertificateTools
+            list={list}
+            picked={picked}
+            setPicked={setPicked}
+            onIssue={setIssueIds}
+          />
+        )}
       </section>
+
+      {picked.size === 0 && (
+        <button
+          type="button"
+          className={`cp-fab${showTools ? " is-open" : ""}`}
+          aria-expanded={showTools}
+          onClick={() => setShowTools((open) => !open)}
+        >
+          {showTools ? (
+            <X size={18} aria-hidden="true" />
+          ) : (
+            <Download size={18} aria-hidden="true" />
+          )}
+          {showTools ? "Close" : "Export"}
+        </button>
+      )}
 
       {/* ---------- popups ---------- */}
       {emailIds && (

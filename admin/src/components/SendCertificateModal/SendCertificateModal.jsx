@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { toJpeg } from "html-to-image";
 import { jsPDF } from "jspdf";
-import { Send } from "lucide-react";
+import { Mail, Search, Send } from "lucide-react";
 import { CertificateArtwork, Dialog } from "../CertificateView/CertificateView";
 import { useEmailStatuses } from "@/src/hooks/students/useStudentQueries";
 import { useSendCertificateEmail } from "@/src/hooks/students/useStudentMutation";
@@ -54,7 +54,12 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
   const [progress, setProgress] = useState(null); // { done, total }
   const [failures, setFailures] = useState([]);
 
-  const statuses = useEmailStatuses().data?.data ?? [];
+  const [search, setSearch] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [sentNow, setSentNow] = useState([]); // sent since this popup opened
+
+  const statusQuery = useEmailStatuses();
+  const statuses = [...(statusQuery.data?.data ?? []), ...sentNow];
   const sendEmail = useSendCertificateEmail();
   const sending = progress !== null && progress.done < progress.total;
 
@@ -65,13 +70,15 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
     0,
   );
 
-  const toggle = (id) =>
+  const toggle = (id) => {
+    setConfirming(false);
     setPicked((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+  };
 
   const sentTo = (s) =>
     statuses
@@ -81,7 +88,44 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
       )
       .map((r) => r.recipient_type);
 
+  // Has any address we are about to use already received this certificate?
+  const alreadyGot = (s) => {
+    const emailOf = { parent: s.guardian_email, student: s.email };
+    const got = sentTo(s).map((type) => emailOf[type]?.toLowerCase());
+    return recipientsFor(s, choice).some(([, email]) =>
+      got.includes(email.toLowerCase()),
+    );
+  };
+  const repeats = ready.filter(alreadyGot);
+
+  const q = search.trim().toLowerCase();
+  const visible = students.filter((s) =>
+    `${s.fullName} ${s.program} ${s.certificate.number}`
+      .toLowerCase()
+      .includes(q),
+  );
+  const allVisiblePicked =
+    visible.length > 0 && visible.every((s) => picked.has(s.id));
+
+  const toggleAll = () => {
+    setConfirming(false);
+    setPicked((prev) => {
+      const next = new Set(prev);
+      visible.forEach((s) =>
+        allVisiblePicked ? next.delete(s.id) : next.add(s.id),
+      );
+      return next;
+    });
+  };
+
+  // Ask first if it was sent before, or if we couldn't check.
+  function handleSend() {
+    if (repeats.length > 0 || statusQuery.isError) setConfirming(true);
+    else send();
+  }
+
   async function send() {
+    setConfirming(false);
     const queue = ready;
     setFailures([]);
     setProgress({ done: 0, total: queue.length });
@@ -97,6 +141,16 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
           recipient: choice,
           pdfBase64: await buildPdf(node),
         });
+        setSentNow((list) => [
+          ...list,
+          ...response.data
+            .filter((r) => r.status !== "failed")
+            .map((r) => ({
+              certificate_no: s.certificate.number,
+              recipient_type: r.type,
+              status: "sent",
+            })),
+        ]);
         const failed = response.data.filter((r) => r.status === "failed");
         if (failed.length) {
           setFailures((f) => [
@@ -121,22 +175,58 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
   return (
     <Dialog
       title="Email certificates"
-      subtitle={`${ready.length} ready · ${emails} email(s)`}
       onClose={sending ? () => {} : onClose}
       footer={
-        <button
-          type="button"
-          className="scm-send"
-          disabled={sending || ready.length === 0}
-          onClick={send}
-        >
-          <Send size={16} aria-hidden="true" />
-          {sending
-            ? `Sending ${progress.done + 1} of ${progress.total}…`
-            : "Send"}
-        </button>
+        confirming ? (
+          <div className="scm-confirm" role="alert">
+            <p>
+              <strong>Send again?</strong>{" "}
+              {repeats.length > 0
+                ? `Already sent for: ${repeats
+                    .map((s) => `${s.fullName} (${s.program})`)
+                    .join(", ")}.`
+                : "We couldn't check whether these were sent before."}
+            </p>
+            <div>
+              <button
+                type="button"
+                className="scm-no"
+                onClick={() => setConfirming(false)}
+              >
+                No, don&apos;t send
+              </button>
+              <button type="button" className="scm-send" onClick={send}>
+                Yes, send again
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="scm-send"
+            disabled={sending || statusQuery.isLoading || ready.length === 0}
+            onClick={handleSend}
+          >
+            <Send size={16} aria-hidden="true" />
+            {sending
+              ? `Sending ${progress.done + 1} of ${progress.total}…`
+              : `Send ${emails} email${emails === 1 ? "" : "s"}`}
+          </button>
+        )
       }
     >
+      <div className="scm-banner">
+        <span>
+          <Mail size={24} aria-hidden="true" />
+        </span>
+        <div>
+          <strong>Share the achievement</strong>
+          <p>
+            {chosen.length} selected, {ready.length} ready to send
+          </p>
+        </div>
+      </div>
+
       <fieldset className="scm-choices" disabled={sending}>
         <legend>Send to</legend>
         {CHOICES.map((c) => (
@@ -145,30 +235,39 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
               type="radio"
               name="scm-recipient"
               checked={choice === c.value}
-              onChange={() => setChoice(c.value)}
+              onChange={() => {
+                setConfirming(false);
+                setChoice(c.value);
+              }}
             />
-            {c.label}
+            <span>{c.label}</span>
           </label>
         ))}
       </fieldset>
 
-      <button
-        type="button"
-        className="scm-all"
-        disabled={sending}
-        onClick={() =>
-          setPicked(
-            chosen.length === students.length
-              ? new Set()
-              : new Set(students.map((s) => s.id)),
-          )
-        }
-      >
-        {chosen.length === students.length ? "Clear all" : "Select all"}
-      </button>
+      <div className="scm-tools">
+        <label className="scm-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name or program"
+            aria-label="Search students"
+          />
+        </label>
+        <button
+          type="button"
+          className="scm-all"
+          disabled={sending || visible.length === 0}
+          onClick={toggleAll}
+        >
+          {allVisiblePicked ? "Clear all" : "Select all"}
+        </button>
+      </div>
 
       <ul className="scm-list">
-        {students.map((s) => {
+        {visible.map((s) => {
           const to = recipientsFor(s, choice);
           const sent = sentTo(s);
           return (
@@ -182,21 +281,23 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
                 />
                 <span>
                   <strong>{s.fullName}</strong>
+                  <small>{s.program}</small>
                   <small className={to.length ? "" : "scm-missing"}>
                     {to.length
                       ? to.map(([, email]) => email).join(", ")
                       : "No email, will be skipped"}
                   </small>
-                  {sent.length > 0 && (
-                    <small className="scm-sent">
-                      Already sent to {sent.join(" and ")}
-                    </small>
-                  )}
                 </span>
+                <em className={sent.length ? "scm-sent" : "scm-new"}>
+                  {sent.length
+                    ? `Sent to ${[...new Set(sent)].join(" and ")}`
+                    : "Not sent"}
+                </em>
               </label>
             </li>
           );
         })}
+        {visible.length === 0 && <li>No student matches.</li>}
       </ul>
 
       {progress && !sending && (

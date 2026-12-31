@@ -1,66 +1,188 @@
 /* SendCertificateModal.css. Prefix: scm- */
+.scm-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  color: #fff;
+  background: #2e1065;
+  border-radius: 14px;
+}
+.scm-banner > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+}
+.scm-banner strong {
+  font-size: 1.05rem;
+}
+.scm-banner p {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+}
+
 .scm-choices {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin: 0 0 12px;
+  gap: 8px;
+  margin: 0 0 14px;
   padding: 0;
   border: 0;
 }
-
 .scm-choices legend {
   margin-bottom: 8px;
   font-weight: 700;
 }
-
 .scm-choices label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+.scm-choices input {
+  position: absolute;
+  opacity: 0;
+}
+.scm-choices span {
+  display: block;
+  padding: 9px;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid #dfe1ee;
+  border-radius: 10px;
+}
+.scm-choices input:checked + span {
+  color: #fff;
+  background: #6d3ff0;
+  border-color: #6d3ff0;
+}
+.scm-choices input:focus-visible + span {
+  outline: 2px solid #2e1065;
+  outline-offset: 2px;
 }
 
+.scm-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scm-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dfe1ee;
+  border-radius: 10px;
+}
+.scm-search:focus-within {
+  border-color: #6d3ff0;
+}
+.scm-search input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  border: 0;
+  outline: 0;
+  background: none;
+}
 .scm-all {
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: #2f5bff;
+  color: #6d3ff0;
   background: none;
   border: 0;
   cursor: pointer;
 }
 
 .scm-list {
-  max-height: 260px;
-  margin: 10px 0 0;
+  display: grid;
+  gap: 8px;
+  max-height: 250px;
+  margin: 12px 0 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
 }
-
 .scm-list label {
   display: flex;
-  gap: 10px;
-  padding: 10px 0;
-  border-top: 1px solid #e4e8f3;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e4e8f3;
+  border-radius: 12px;
+  cursor: pointer;
 }
-
+.scm-list label:has(input:checked) {
+  background: #f3efff;
+  border-color: #6d3ff0;
+}
+.scm-list input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: #6d3ff0;
+}
 .scm-list span {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-
 .scm-list small {
   color: #667192;
 }
-
 .scm-list .scm-missing {
   color: #b4233f;
 }
-
+.scm-list em {
+  flex: none;
+  max-width: 40%;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 99px;
+}
 .scm-list .scm-sent {
   color: #12803f;
+  background: #e6f8ee;
+}
+.scm-new {
+  color: #55607f;
+  background: #eef0f7;
+}
+
+.scm-confirm {
+  width: 100%;
+}
+.scm-confirm p {
+  max-height: 90px;
+  margin: 0 0 10px;
+  overflow-y: auto;
+}
+.scm-confirm > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.scm-no {
+  height: 42px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 700;
+  background: #fff;
+  border: 1px solid #dfe1ee;
+  border-radius: 12px;
+  cursor: pointer;
 }
 
 .scm-send {
@@ -72,7 +194,7 @@
   font: inherit;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(90deg, #14c0ff, #8b5cf6);
+  background: #6d3ff0;
   border: 0;
   border-radius: 12px;
   cursor: pointer;

@@ -74,7 +74,11 @@ const SORTS = [
   },
 ];
 
-const PAYMENT_LABELS = { paid: "Paid", partial: "Part paid", pending: "Unpaid" };
+const PAYMENT_LABELS = {
+  paid: "Paid",
+  partial: "Part paid",
+  pending: "Unpaid",
+};
 
 // Drops undefined / null / "" so we never send empty strings to the API.
 const compact = (obj) =>
@@ -178,8 +182,13 @@ export default function EnrollmentsPage() {
         if (payment !== "all" && paymentInfo(r).status !== payment)
           return false;
         if (!q) return true;
-        return [r.fullName, r.studentNo, r.program, r.phone, r.guardianName]
-          .some((v) => (v ?? "").toLowerCase().includes(q));
+        return [
+          r.fullName,
+          r.studentNo,
+          r.program,
+          r.phone,
+          r.guardianName,
+        ].some((v) => (v ?? "").toLowerCase().includes(q));
       })
       .sort(sortFn);
   }, [rows, query, status, program, payment, sort]);
@@ -295,12 +304,50 @@ export default function EnrollmentsPage() {
   /* ---------------- render ---------------- */
   return (
     <div className="ep">
+      <header className="ep-hero">
+        <div>
+          <span className="ep-hero__tag">
+            <i aria-hidden="true" /> Learning journeys
+          </span>
+          <h2>
+            Every enrollment starts a <em>new story</em>
+          </h2>
+          <p>Track progress, fees and completion in one place.</p>
+        </div>
+        <div className="ep-hero__orbit" aria-hidden="true">
+          <b>{"</>"}</b>
+          <span />
+          <span />
+          <span />
+        </div>
+      </header>
+
       <section className="ep-stats" aria-label="Enrollments summary">
         {[
-          { label: "Total enrollments", value: stats.total, icon: ClipboardList, tone: "blue" },
-          { label: "Active now", value: stats.active, icon: UserCheck, tone: "green" },
-          { label: "Completed", value: stats.completed, icon: GraduationCap, tone: "violet" },
-          { label: "Outstanding fees", value: formatKSh(stats.outstanding), icon: Wallet, tone: "rose" },
+          {
+            label: "Total enrollments",
+            value: stats.total,
+            icon: ClipboardList,
+            tone: "blue",
+          },
+          {
+            label: "Active now",
+            value: stats.active,
+            icon: UserCheck,
+            tone: "green",
+          },
+          {
+            label: "Completed",
+            value: stats.completed,
+            icon: GraduationCap,
+            tone: "violet",
+          },
+          {
+            label: "Outstanding fees",
+            value: formatKSh(stats.outstanding),
+            icon: Wallet,
+            tone: "rose",
+          },
         ].map(({ label, value, icon: Icon, tone }) => (
           <article key={label} className="ep-stat">
             <span className={`ep-stat__icon ep-stat__icon--${tone}`}>

@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -24,9 +25,9 @@ import ProgramModal from "./ProgramModal/ProgramModal";
 import "./ProgramInsights.css";
 
 const VIEWS = {
-  students: { label: "Students", icon: GraduationCap },
-  revenue: { label: "Revenue", icon: Wallet },
-  attendance: { label: "Attendance", icon: Activity },
+  students: { label: "Students", icon: GraduationCap, color: "#6d28d9" },
+  revenue: { label: "Revenue", icon: Wallet, color: "#047857" },
+  attendance: { label: "Attendance", icon: Activity, color: "#0369a1" },
   trend: { label: "Trend", icon: TrendingUp },
 };
 
@@ -97,9 +98,9 @@ export default function ProgramInsights({
         <div style={{ marginTop: 18 }}>
           <ResponsiveContainer
             width="100%"
-            height={Math.max(220, rows.length * 56)}
+            height={Math.max(220, rows.length * 48)}
           >
-            <BarChart data={rows} layout="vertical" margin={{ right: 24 }}>
+            <BarChart data={rows} layout="vertical" margin={{ right: 96 }}>
               <CartesianGrid strokeDasharray="3 3" horizontal={false} />
               <XAxis
                 type="number"
@@ -109,8 +110,8 @@ export default function ProgramInsights({
               <YAxis
                 type="category"
                 dataKey="title"
-                width={150}
-                tick={{ fontSize: 12 }}
+                width={210}
+                tick={{ fontSize: 13 }}
               />
               <Tooltip
                 formatter={(value, name, item) => [
@@ -120,12 +121,26 @@ export default function ProgramInsights({
               />
               <Bar
                 dataKey="value"
-                fill="#6d28d9"
-                radius={[0, 8, 8, 0]}
-                barSize={22}
+                fill={VIEWS[view].color}
+                background={{ fill: "#f4f4fa", radius: 8 }}
+                radius={8}
+                barSize={20}
                 cursor="pointer"
                 onClick={(bar) => setSelectedId(bar.payload?.id ?? bar.id)}
-              />
+              >
+                <LabelList
+                  dataKey="value"
+                  position="right"
+                  style={{ fontSize: 13, fontWeight: 700, fill: "#334155" }}
+                  formatter={(value) =>
+                    view === "revenue"
+                      ? `KSh ${value.toLocaleString("en-KE")}`
+                      : view === "attendance"
+                        ? `${value}%`
+                        : value
+                  }
+                />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import "./EnrollModal.css";
-import { useEffect, useMemo, useState } from "react";
-import { UserPlus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, UserPlus, X } from "lucide-react";
 import { PAYMENT_METHODS, formatKSh, todayISO } from "@/src/data/students";
 
 /**
@@ -12,7 +12,7 @@ import { PAYMENT_METHODS, formatKSh, todayISO } from "@/src/data/students";
  * Two ways to use it
  *   1. One student already known (Students page): pass `student`.
  *   2. Student not known yet (Enrollments page): pass `students` and
- *      the modal shows a search + picker.
+ *      the modal shows a live search dropdown.
  *
  * Props
  *   student          optional. { id | studentId, fullName, studentNo }
@@ -25,6 +25,18 @@ import { PAYMENT_METHODS, formatKSh, todayISO } from "@/src/data/students";
  *                    The parent shows errors and closes on success.
  *   onClose          close without saving
  */
+const initials = (name = "") =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
+// Each name always gets the same color.
+const tone = (name = "") =>
+  `em--tone${[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 6}`;
+
 export default function EnrollModal({
   student = null,
   students = [],
@@ -38,6 +50,9 @@ export default function EnrollModal({
 
   const [pickedId, setPickedId] = useState("");
   const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const listRef = useRef(null);
   const [programId, setProgramId] = useState("");
   const [fee, setFee] = useState("");
   const [enrolledOn, setEnrolledOn] = useState(todayISO());
@@ -72,6 +87,11 @@ export default function EnrollModal({
 
   const person = student ?? students.find((s) => s.studentId === pickedId);
 
+  // Keep the highlighted result visible while using the arrow keys.
+  useEffect(() => {
+    listRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
+
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && !saving && onClose();
     window.addEventListener("keydown", onKey);
@@ -80,14 +100,32 @@ export default function EnrollModal({
 
   function pickStudent(id) {
     setPickedId(id);
+    setSearch("");
+    setOpen(false);
     setProgramId("");
     setFee("");
     setError("");
   }
 
+  function onSearchKey(e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) return setOpen(true);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const n = matches.length;
+      if (n) setActive((i) => (i + step + n) % n);
+    } else if (e.key === "Enter") {
+      e.preventDefault(); // never submit the form from the search box
+      if (open && matches[active]) pickStudent(matches[active].studentId);
+    } else if (e.key === "Escape" && open) {
+      e.stopPropagation(); // close the list, not the whole modal
+      setOpen(false);
+    }
+  }
+
   function pickProgram(id) {
     setProgramId(id);
-    const program = available.find((p) => p.id === id);
+    const program = available.find((p) => String(p.id) === id);
     setFee(program ? String(Number(program.price ?? 0)) : "");
     setError("");
   }
@@ -157,9 +195,9 @@ export default function EnrollModal({
               {student ? "Enroll in another program" : "New enrollment"}
             </h2>
             <p>
-              {person
-                ? `${person.fullName} · ${person.studentNo}`
-                : "Choose a student and a program"}
+              {student
+                ? `${student.fullName} (${student.studentNo})`
+                : "Choose a student, then a program"}
             </p>
           </div>
           <button
@@ -174,39 +212,87 @@ export default function EnrollModal({
         </header>
 
         <div className="em__body">
-          {!student && (
-            <>
-              <label className="em__field">
-                Find student
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search name or student number…"
-                  autoComplete="off"
-                  autoFocus
-                />
-              </label>
-              <label className="em__field">
-                Student
-                <select
-                  value={pickedId}
-                  onChange={(e) => pickStudent(e.target.value)}
+          {!student &&
+            (person ? (
+              <div className={`em__chosen ${tone(person.fullName)}`}>
+                <span className="em__avatar">{initials(person.fullName)}</span>
+                <span className="em__who">
+                  <strong>{person.fullName}</strong>
+                  <small>{person.studentNo}</small>
+                </span>
+                <button
+                  type="button"
+                  className="em__change"
+                  onClick={() => pickStudent("")}
+                  disabled={saving}
                 >
-                  <option value="">
-                    {matches.length
-                      ? "Select a student…"
-                      : "No student matches"}
-                  </option>
-                  {matches.map((s) => (
-                    <option key={s.studentId} value={s.studentId}>
-                      {s.fullName} ({s.studentNo})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </>
-          )}
+                  Change
+                </button>
+              </div>
+            ) : (
+              <div className="em__field">
+                <label htmlFor="em-search">Student</label>
+                <div className="em__search">
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    id="em-search"
+                    role="combobox"
+                    aria-expanded={open}
+                    aria-controls="em-results"
+                    aria-autocomplete="list"
+                    aria-activedescendant={
+                      open && matches[active] ? `em-opt-${active}` : undefined
+                    }
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setActive(0);
+                      setOpen(true);
+                    }}
+                    onClick={() => setOpen(true)}
+                    onBlur={() => setOpen(false)}
+                    onKeyDown={onSearchKey}
+                    placeholder="Type a name or student number"
+                    autoComplete="off"
+                    autoFocus
+                  />
+                </div>
+                {open && (
+                  <ul
+                    id="em-results"
+                    className="em__results"
+                    role="listbox"
+                    ref={listRef}
+                  >
+                    {matches.map((s, i) => (
+                      <li
+                        key={s.studentId}
+                        id={`em-opt-${i}`}
+                        role="option"
+                        className={tone(s.fullName)}
+                        aria-selected={i === active}
+                        onMouseEnter={() => setActive(i)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => pickStudent(s.studentId)}
+                      >
+                        <span className="em__avatar">
+                          {initials(s.fullName)}
+                        </span>
+                        <span className="em__who">
+                          <strong>{s.fullName}</strong>
+                          <small>{s.studentNo}</small>
+                        </span>
+                      </li>
+                    ))}
+                    {!matches.length && (
+                      <li className="em__none" role="presentation">
+                        No student matches “{search}”
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </div>
+            ))}
 
           {studentId &&
             (available.length === 0 ? (
@@ -255,32 +341,29 @@ export default function EnrollModal({
 
                 <fieldset className="em__payment">
                   <legend>First payment (optional)</legend>
-                  <div className="em__row">
-                    <label className="em__field">
-                      Amount (KSh)
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                        placeholder="0"
-                      />
-                    </label>
-                    <label className="em__field">
-                      Method
-                      <select
-                        value={method}
-                        onChange={(e) => setMethod(e.target.value)}
+                  <div className="em__methods" role="group" aria-label="Method">
+                    {PAYMENT_METHODS.map((m) => (
+                      <button
+                        key={m.value}
+                        type="button"
+                        aria-pressed={method === m.value}
+                        onClick={() => setMethod(m.value)}
                       >
-                        {PAYMENT_METHODS.map((m) => (
-                          <option key={m.value} value={m.value}>
-                            {m.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        {m.label}
+                      </button>
+                    ))}
                   </div>
+                  <label className="em__field">
+                    Amount (KSh)
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      placeholder="0"
+                    />
+                  </label>
                   {amount !== "" && (
                     <label className="em__field">
                       {method === "mpesa"
