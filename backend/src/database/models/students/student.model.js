@@ -348,13 +348,13 @@ export const createStudent = async (client, studentData) => {
     guardian_name,
     guardian_phone,
     notes,
-    guardian_email
+    guardian_email,
   } = studentData;
 
   // The backend generates the student number.
   const studentNo = await generateStudentNo(client);
 
-    const result = await client.query(
+  const result = await client.query(
     `INSERT INTO students (
       student_no, full_name, email, phone, age_group, county,
       guardian_name, guardian_phone, notes, guardian_email
@@ -559,7 +559,7 @@ export const updateStudent = async (id, studentData) => {
     guardian_name,
     guardian_phone,
     notes,
-    guardian_email
+    guardian_email,
   } = studentData;
 
   // The student number is intentionally not editable.
@@ -588,7 +588,7 @@ export const updateStudent = async (id, studentData) => {
       guardian_name ?? null,
       guardian_phone ?? null,
       notes ?? null,
-      guardian_email ?? null
+      guardian_email ?? null,
     ],
   );
 
@@ -677,8 +677,11 @@ export const createEnrollment = async (client, enrollmentData) => {
 // READ ENROLLMENT BY ID
 // ─────────────────────────────────────────────
 
-export const getEnrollmentById = async (id) => {
-  const result = await query(`${ENROLLMENT_SELECT} WHERE e.id = $1`, [id]);
+export const getEnrollmentById = async (id, client) => {
+  const sql = `${ENROLLMENT_SELECT} WHERE e.id = $1`;
+  const result = client
+    ? await client.query(sql, [id])
+    : await query(sql, [id]);
 
   return result.rows[0] ?? null;
 };

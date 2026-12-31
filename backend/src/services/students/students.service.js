@@ -1514,7 +1514,7 @@ export const issueCertificateService = async (enrollmentId, data, user) => {
   return await withTransaction(async (client) => {
     await lockEnrollment(client, enrollmentId);
 
-    const enrollment = await getEnrollmentById(enrollmentId);
+    const enrollment = await getEnrollmentById(enrollmentId, client);
     const { type, reasons } = assessCertificate(enrollment);
 
     if (requestedType && requestedType !== type) {

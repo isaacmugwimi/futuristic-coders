@@ -1,6 +1,7 @@
 "use client";
 
 import "./CertificatesPage.css";
+// import CertificateTools from "./CertificateTools";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -45,6 +46,7 @@ import {
 import { usePrograms } from "@/src/hooks/programs/useProgramQueries";
 import { useIssueCertificate } from "@/src/hooks/students/useStudentMutation";
 import QueryState, { isBlocked } from "../QueryState/QueryState";
+import CertificateTools from "./CertificateTools/CertificateTools";
 
 /**
  * CertificatesPage.jsx
@@ -76,11 +78,13 @@ export default function CertificatesPage() {
   const [viewId, setViewId] = useState(null);
   const [issueIds, setIssueIds] = useState(null);
   const [issuing, setIssuing] = useState(false);
+  const [issuedCount, setIssuedCount] = useState(0);
   const [emailIds, setEmailIds] = useState(null); // null = popup closed
   const [dismissed, setDismissed] = useState(false); // closed a popup that was opened from the URL
   const [verifyInput, setVerifyInput] = useState("");
   const [verifyNumber, setVerifyNumber] = useState(""); // the number last submitted
   const [toast, setToast] = useState(null);
+  const [picked, setPicked] = useState(() => new Set());
 
   // Checks the submitted number against the backend (public endpoint).
   const verifyQuery = useVerifyCertificate(verifyNumber);
@@ -217,14 +221,22 @@ export default function CertificatesPage() {
     const targets = issueTargets;
     setIssuing(true);
 
-    const results = await Promise.allSettled(
-      targets.map((s) =>
-        issueMutation.mutateAsync({
+    setIssuedCount(0);
+
+    // One at a time, so the server is not flooded.
+    const results = [];
+    for (const s of targets) {
+      try {
+        await issueMutation.mutateAsync({
           enrollmentId: s.enrollmentId,
           data: { certificateType: eligibility.get(s.id).type },
-        }),
-      ),
-    );
+        });
+        results.push({ status: "fulfilled" });
+      } catch (reason) {
+        results.push({ status: "rejected", reason });
+      }
+      setIssuedCount(results.length);
+    }
 
     setIssuing(false);
 
@@ -286,6 +298,7 @@ export default function CertificatesPage() {
     setQuery("");
     setStatus("all");
     setProgram("all");
+    setPicked(new Set());
   }
 
   const TabIcon = tab === "completion" ? GraduationCap : Handshake;
@@ -632,6 +645,24 @@ export default function CertificatesPage() {
                     </div>
                   )}
 
+                  {!s.certificate && (
+                    <label className="cp-pick">
+                      <input
+                        type="checkbox"
+                        checked={picked.has(s.id)}
+                        onChange={() =>
+                          setPicked((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(s.id)) next.delete(s.id);
+                            else next.add(s.id);
+                            return next;
+                          })
+                        }
+                      />
+                      Select
+                    </label>
+                  )}
+
                   <div className="cp-item__info">
                     <h3>{s.fullName}</h3>
                     <p>{s.program}</p>
@@ -703,6 +734,13 @@ export default function CertificatesPage() {
             })}
           </ul>
         )}
+
+        <CertificateTools
+          list={list}
+          picked={picked}
+          setPicked={setPicked}
+          onIssue={setIssueIds}
+        />
       </section>
 
       {/* ---------- popups ---------- */}
@@ -752,7 +790,7 @@ export default function CertificatesPage() {
               >
                 <Award size={16} aria-hidden="true" />
                 {issuing
-                  ? "Issuing…"
+                  ? `Issuing ${Math.min(issuedCount + 1, issueTargets.length)} of ${issueTargets.length}…`
                   : `Issue ${issueTargets.length === 1 ? "certificate" : "certificates"}`}
               </button>
             </>

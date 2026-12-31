@@ -21,7 +21,7 @@ import {
   createAssessment,
   updateAssessment,
   deleteAssessment,
-    sendCertificateEmail,
+  sendCertificateEmail,
 } from "@/src/services/students/student.service";
 
 // ============================================================================
@@ -373,7 +373,6 @@ export const useDeleteAssessment = () => {
     },
   });
 };
-
 
 export const useSendCertificateEmail = () => {
   const queryClient = useQueryClient();
