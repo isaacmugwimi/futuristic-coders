@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import {
   Check,
-  ChevronRight,
   Copy,
   Download,
   MessageCircle,
@@ -131,23 +130,28 @@ export default function OutstandingFees() {
 
   return (
     <>
-      <button type="button" className="fees-card" onClick={open}>
-        <span className="fees-card__icon">
-          <Wallet size={26} />
+      <article className="analytics__card analytics__card--amber fees-card">
+        <span className="analytics__icon">
+          <Wallet size={22} />
         </span>
-        <span className="fees-card__text">
-          <small>Outstanding fees</small>
-          <strong>
-            {isLoading
-              ? "Loading…"
-              : summary
-                ? money(summary.totalOutstanding)
-                : "–"}
+        <div>
+          <p>Outstanding fees</p>
+          <strong className={isLoading ? "analytics__loading" : ""}>
+            {isLoading ? "" : summary ? money(summary.totalOutstanding) : "–"}
           </strong>
-          {summary && <small>{summary.studentsOwing} students still owe</small>}
-        </span>
-        <ChevronRight size={22} />
-      </button>
+          {summary && (
+            <small className="fees-card__note">
+              {summary.studentsOwing} students owe · View
+            </small>
+          )}
+        </div>
+        <button
+          type="button"
+          className="fees-card__open"
+          onClick={open}
+          aria-label="View who still owes fees"
+        />
+      </article>
 
       <dialog ref={dialog} className="fees-modal" aria-labelledby="fees-title">
         <header>

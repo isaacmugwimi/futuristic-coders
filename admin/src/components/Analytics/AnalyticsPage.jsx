@@ -191,9 +191,9 @@ export default function AnalyticsPage() {
             </div>
           </article>
         ))}
-      </section>
 
-      <OutstandingFees />
+        <OutstandingFees />
+      </section>
 
       <ProgramInsights
         programs={programs}

@@ -1,35 +1,27 @@
-.analytics .fees-card {
-  display: flex;
-  gap: 18px;
-  width: 100%;
-  padding: 22px;
-  text-align: left;
-  color: #fff;
+.fees-card {
+  position: relative;
+}
+.fees-card__note {
+  display: block;
+  font-size: 0.8rem;
+  color: #b45309;
+}
+/* Invisible button that makes the whole card clickable */
+.analytics .fees-card__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  background: transparent;
   border: 0;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #7c2d12, #b45309);
-  transition: transform 0.2s;
+  border-radius: inherit;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
 }
-.analytics .fees-card:hover {
-  transform: translateY(-2px);
-}
-.fees-card__icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.18);
-}
-.fees-card__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-}
-.fees-card__text strong {
-  font-size: 1.8rem;
+.analytics .fees-card__open:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: -3px;
 }
 .fees-modal {
   width: min(760px, 94vw);
