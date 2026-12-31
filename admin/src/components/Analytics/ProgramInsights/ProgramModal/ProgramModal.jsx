@@ -20,6 +20,7 @@ import {
 } from "@/src/data/students";
 import { useAllStudents } from "@/src/hooks/students/useStudentQueries";
 import { useIssueCertificate } from "@/src/hooks/students/useStudentMutation";
+// Use the same path as in StudentQuickView.jsx.
 import SendCertificateModal from "@/src/components/SendCertificateModal/SendCertificateModal";
 
 const money = (v) => `KSh ${Number(v ?? 0).toLocaleString("en-KE")}`;
@@ -170,19 +171,31 @@ export default function ProgramModal({
   return createPortal(
     <div className="pp">
       <header className="pp__hero">
-        <button type="button" onClick={onClose}>
-          <ArrowLeft size={16} /> Back to analytics
-        </button>
-        <button
-          type="button"
-          className="pp__refresh"
-          disabled={fetching}
-          onClick={() => queryClient.refetchQueries({ type: "active" })}
-        >
-          <RefreshCw size={16} className={fetching ? "pp__spin" : ""} />
-          {fetching ? "Refreshing…" : "Refresh"}
-        </button>
-        <h2>{program.title}</h2>
+        <div className="pp__nav">
+          <button type="button" onClick={onClose}>
+            <ArrowLeft size={16} /> Analytics
+          </button>
+          <button
+            type="button"
+            disabled={fetching}
+            onClick={() => queryClient.refetchQueries({ type: "active" })}
+          >
+            <RefreshCw size={16} className={fetching ? "pp__spin" : ""} />
+            {fetching ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+        <div className="pp__title">
+          <div className="pp__ring" style={{ "--rate": `${rate}%` }}>
+            <span>{rate}%</span>
+          </div>
+          <div>
+            <small>Program overview</small>
+            <h2>{program.title}</h2>
+            <p>
+              {program.completed} of {program.students} students completed
+            </p>
+          </div>
+        </div>
       </header>
 
       <div className="pp__body">
