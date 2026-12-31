@@ -12,8 +12,12 @@ export default function AdminFooter() {
         <span className="af__dot" aria-hidden="true" />
         Futuristic Coders
       </b>
-      <span>Innovate | Build | Lead</span>
-      <span>© {new Date().getFullYear()} Admin Portal</span>
+      <span>
+        <b>Innovate</b> | <b>Build </b> | <b>Lead</b>
+      </span>
+      <span>
+        © {new Date().getFullYear()} <b>Admin Portal</b>
+      </span>
     </footer>
   );
 }
