@@ -1,18 +1,154 @@
 .af {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex: none;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 16px;
-  padding: 6px 24px;
+  padding: 10px 24px;
   font-size: 0.72rem;
-  line-height: 1.4;
-  color: var(--dash-side-text, rgba(255, 255, 255, 0.72));
+  color: rgba(255, 255, 255, 0.72);
   background: var(--dash-side, #090e26);
-  border-top: 1px solid var(--dash-side-line, rgba(255, 255, 255, 0.08));
 }
 
 .af b {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: #fff;
+}
+
+/* Light running along the top edge */
+.af::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #14c0ff,
+    #8b5cf6,
+    transparent
+  );
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: af-beam 4s linear infinite;
+}
+
+/* Soft glow drifting across */
+.af::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -30px;
+  left: -160px;
+  width: 160px;
+  height: 100px;
+  background: radial-gradient(
+    closest-side,
+    rgba(139, 92, 246, 0.45),
+    transparent
+  );
+  animation: af-glow 9s ease-in-out infinite alternate;
+}
+
+.af__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #14c0ff;
+  animation: af-pulse 1.8s ease-in-out infinite;
+}
+
+/* Data packets flowing left to right */
+.af__flow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.af__flow i {
+  position: absolute;
+  left: -60px;
+  width: 46px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #14c0ff);
+  box-shadow: 0 0 8px rgba(20, 192, 255, 0.5);
+  opacity: 0.6;
+  animation: af-flow 6s linear infinite;
+}
+
+.af__flow i:nth-child(1) {
+  top: 20%;
+}
+.af__flow i:nth-child(2) {
+  top: 78%;
+  animation-duration: 8s;
+  animation-delay: -2s;
+}
+.af__flow i:nth-child(3) {
+  top: 45%;
+  animation-duration: 10s;
+  animation-delay: -7s;
+}
+.af__flow i:nth-child(4) {
+  top: 64%;
+  animation-duration: 7s;
+  animation-delay: -4s;
+}
+.af__flow i:nth-child(5) {
+  top: 30%;
+  animation-duration: 9s;
+  animation-delay: -5s;
+}
+.af__flow i:nth-child(6) {
+  top: 88%;
+  animation-duration: 11s;
+  animation-delay: -1s;
+}
+
+@keyframes af-flow {
+  to {
+    left: 100%;
+  }
+}
+@keyframes af-beam {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes af-glow {
+  to {
+    left: 100%;
+  }
+}
+@keyframes af-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 3px #14c0ff;
+  }
+  50% {
+    box-shadow: 0 0 12px 3px #14c0ff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af::before,
+  .af::after,
+  .af__dot,
+  .af__flow i {
+    animation: none;
+  }
+  .af__flow {
+    display: none;
+  }
 }
