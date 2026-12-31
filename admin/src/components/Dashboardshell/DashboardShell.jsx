@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Header from "../Header/Header";
 
 import "./DashboardShell.css";
+import AdminFooter from "../AdminFooter/AdminFooter";
 
 export default function DashboardShell({ children }) {
   const [collapsed, setCollapsed] = useState(false); // desktop: icon-only sidebar
@@ -41,6 +42,7 @@ export default function DashboardShell({ children }) {
         <main className="dash-content" id="main">
           {children}
         </main>
+        <AdminFooter />
       </div>
     </div>
   );

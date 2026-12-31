@@ -20,7 +20,6 @@ import {
 } from "@/src/data/students";
 import { useAllStudents } from "@/src/hooks/students/useStudentQueries";
 import { useIssueCertificate } from "@/src/hooks/students/useStudentMutation";
-// Use the same path as in StudentQuickView.jsx.
 import SendCertificateModal from "@/src/components/SendCertificateModal/SendCertificateModal";
 
 const money = (v) => `KSh ${Number(v ?? 0).toLocaleString("en-KE")}`;
@@ -361,12 +360,6 @@ export default function ProgramModal({
           </nav>
         )}
       </div>
-
-      <footer className="pp__foot">
-        <b>Futuristic Coders</b>
-        <span>Innovate | Build | Lead</span>
-        <span>© {new Date().getFullYear()} Admin Portal</span>
-      </footer>
 
       {sendList && (
         <SendCertificateModal
