@@ -47,7 +47,11 @@ async function buildPdf(node) {
   return pdf.output("datauristring").split("base64,")[1];
 }
 
-export default function SendCertificateModal({ students, initialIds, onClose }) {
+export default function SendCertificateModal({
+  students,
+  initialIds,
+  onClose,
+}) {
   const [picked, setPicked] = useState(() => new Set(initialIds));
   const [choice, setChoice] = useState("parent");
   const [current, setCurrent] = useState(null); // student being drawn
@@ -76,8 +80,7 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
   const sentTo = (s) =>
     statuses
       .filter(
-        (r) =>
-          r.certificate_no === s.certificate.number && r.status === "sent",
+        (r) => r.certificate_no === s.certificate.number && r.status === "sent",
       )
       .map((r) => r.recipient_type);
 
@@ -92,11 +95,18 @@ export default function SendCertificateModal({ students, initialIds, onClose }) 
         setCurrent(s);
         await wait(100); // let React draw it
         const node = document.querySelector(".scm-stage .cv-cert");
+        console.log("1. Making PDF for", s.fullName);
+        const pdfBase64 = await buildPdf(node);
+        console.log(
+          "2. Sending. Size in KB:",
+          Math.round(pdfBase64.length / 1024),
+        );
         const response = await sendEmail.mutateAsync({
           certificateNo: s.certificate.number,
           recipient: choice,
           pdfBase64: await buildPdf(node),
         });
+        console.log("3. Server replied", response);
         const failed = response.data.filter((r) => r.status === "failed");
         if (failed.length) {
           setFailures((f) => [
