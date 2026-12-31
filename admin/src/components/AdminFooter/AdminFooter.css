@@ -8,9 +8,11 @@
   font-size: 0.72rem;
   line-height: 1.4;
   color: var(--dash-muted, #667192);
-  background: var(--dash-bg, #f3f5fb);
-  border-top: 1px solid var(--dash-line, #e4e8f3);
+ background: #fff;
+  border-top: 2px solid transparent;
+  border-image: linear-gradient(90deg, #14c0ff, #8b5cf6) 1;
 }
 .af b {
   font-weight: 600;
+    color: #6d28d9;
 }
