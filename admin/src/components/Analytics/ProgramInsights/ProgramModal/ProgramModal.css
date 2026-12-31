@@ -337,3 +337,72 @@
     animation: none;
   }
 }
+
+/* ----- livelier banner and stats ----- */
+.pp__hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -30%;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(20, 192, 255, 0.18),
+    transparent
+  );
+  animation: pp-scan 5s linear infinite;
+  pointer-events: none;
+}
+@keyframes pp-scan {
+  to {
+    left: 100%;
+  }
+}
+.pp__stats div {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border: 0;
+  transition: transform 0.2s;
+}
+.pp__stats div:hover {
+  transform: translateY(-4px);
+}
+.pp__stats div::after {
+  content: "";
+  position: absolute;
+  right: -24px;
+  bottom: -34px;
+  width: 90px;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+}
+.pp__stats div:nth-child(1) {
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
+}
+.pp__stats div:nth-child(2) {
+  background: linear-gradient(135deg, #0d9f6e, #22c9a0);
+}
+.pp__stats div:nth-child(3) {
+  background: linear-gradient(135deg, #c2610c, #f59e0b);
+}
+.pp__stats div:nth-child(4) {
+  background: linear-gradient(135deg, #be185d, #f43f5e);
+}
+.pp__stats div:nth-child(5) {
+  background: linear-gradient(135deg, #2f5bff, #14b8ff);
+}
+.pp__stats dt {
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp__hero::before {
+    display: none;
+  }
+  .pp__stats div {
+    transition: none;
+  }
+}
