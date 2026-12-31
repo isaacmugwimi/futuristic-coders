@@ -3,7 +3,7 @@
 import "./StudentQuickView.css";
 import { useEffect, useState } from "react";
 import { Award, MessageCircle, Send, X } from "lucide-react";
-import { certificateEligibility, listOf, toUiEnrollment } from "@/src/data/students";
+import { PUBLIC_SITE_URL,certificateEligibility, listOf, toUiEnrollment } from "@/src/data/students";
 import { useAllStudents } from "@/src/hooks/students/useStudentQueries";
 import { useIssueCertificate } from "@/src/hooks/students/useStudentMutation";
 import SendCertificateModal from "@/src/components/SendCertificateModal/SendCertificateModal";
@@ -23,6 +23,18 @@ export default function StudentQuickView({ row, program, onClose }) {
     );
   const eligible = student && !student.certificate ? certificateEligibility(student) : null;
   const phone = String(row.guardian_phone ?? "").replace(/\D/g, "").match(/^(?:254|0)?([17]\d{8})$/);
+
+  const cert = student?.certificate?.number;
+const message = [
+  `Hello ${student?.guardian_name || "Parent/Guardian"}, this is Futuristic Coders.`,
+  cert
+    ? `${row.full_name}'s certificate for ${program.title} is ready. Verify it here: ${PUBLIC_SITE_URL}/verify?code=${encodeURIComponent(cert)}`
+    : `We are reaching out about ${row.full_name}'s progress in ${program.title}.`,
+  Number(row.balance) > 0
+    ? `The fee balance is KSh ${Number(row.balance).toLocaleString("en-KE")}.`
+    : "",
+  "Thank you.",
+].filter(Boolean).join("\n\n");
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && !sending && onClose();
@@ -80,7 +92,7 @@ export default function StudentQuickView({ row, program, onClose }) {
           {issue.isError && <p role="alert">{issue.error.message}</p>}
 
           {phone && (
-            <a href={`https://wa.me/254${phone[1]}`} target="_blank" rel="noopener noreferrer">
+            <a href={`https://wa.me/254${phone[1]}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={16} /> WhatsApp guardian
             </a>
           )}

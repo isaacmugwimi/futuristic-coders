@@ -195,3 +195,53 @@
     display: none;
   }
 }
+.pp__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp__list li > button {
+  flex: 1;
+  min-width: 0;
+}
+.pp input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: #7c3aed;
+}
+.pp__head {
+  padding-left: 45px;
+}
+.pp__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid #e4e8f3;
+  border-radius: 12px;
+}
+.pp__bulk label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-weight: 700;
+}
+.pp__bulk button {
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(90deg, #14c0ff, #8b5cf6);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.pp__bulk button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
