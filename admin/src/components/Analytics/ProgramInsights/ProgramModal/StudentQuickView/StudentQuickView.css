@@ -93,3 +93,19 @@
     animation: none;
   }
 }
+.sq__edit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: #6d28d9;
+  background: #f0eaff;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
