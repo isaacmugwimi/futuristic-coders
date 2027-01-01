@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { ArrowRight, Check, Copy, Mail, Phone, Route, Download } from "lucide-react";
 import { useProgression } from "@/src/hooks/analytics/useAnalyticsQueries";
+import { listOf, todayISO, toUiEnrollment } from "@/src/data/students";
+import { useAllStudents } from "@/src/hooks/students/useStudentQueries";
+import { useEnrollStudent } from "@/src/hooks/students/useStudentMutation";
 import "./ProgressionPanel.css";
+import EnrollModal from "../../Enrollment/EnrollModal/EnrollModal";
 
 const TABS = {
   followUp: {
@@ -51,7 +55,7 @@ export default function ProgressionPanel({ programs, filters }) {
   const [tab, setTab] = useState("followUp");
   const [copied, setCopied] = useState("");
 
-  const { data, isLoading, error } = useProgression({
+  const { data, isLoading, error, refetch } = useProgression({
     ...filters,
     fromProgramId,
     toProgramId,
@@ -61,6 +65,94 @@ export default function ProgressionPanel({ programs, filters }) {
   const emails = [
     ...new Set(visible.map((s) => s.guardian_email).filter(Boolean)),
   ].join(", ");
+
+  // Enrolling the ticked students
+  const everyRow = listOf(useAllStudents({ view: "enrollments" }).data).map((r) => toUiEnrollment(r, new Map()));
+  const enroll = useEnrollStudent();
+  const [picked, setPicked] = useState(() => new Set());
+  const [mode, setMode] = useState(null); // null | "one" | "many"
+  const [nextProgram, setNextProgram] = useState("");
+  const [busy, setBusy] = useState("");
+  const [result, setResult] = useState("");
+
+  const selected = visible.filter((s) => picked.has(s.id));
+  const allPicked = visible.length > 0 && selected.length === visible.length;
+  const recordOf = (s) => everyRow.find((e) => e.studentId === (s.student_id ?? s.id));
+
+  const toggle = (id) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const isOpenIn = (studentId, programId) =>
+    everyRow.some(
+      (e) => e.studentId === studentId && String(e.programId) === String(programId) && (e.status === "active" || e.status === "on_hold"),
+    );
+
+  const saveEnrollment = ({ studentId, programId, fee, enrolledOn, payment }) =>
+    enroll.mutateAsync({
+      studentId,
+      data: { programId, agreedFee: fee, enrolledOn, ...(payment && { initialPayment: payment }) },
+    });
+
+  const startEnroll = () => {
+    setResult("");
+    setNextProgram(String(toProgramId));
+    setMode(selected.length === 1 && recordOf(selected[0]) ? "one" : "many");
+  };
+
+  const finish = (message) => {
+    setResult(message);
+    setMode(null);
+    setPicked(new Set());
+    refetch();
+  };
+
+  const enrollOne = async (values) => {
+    try {
+      await saveEnrollment(values);
+      finish("Student enrolled.");
+    } catch (err) {
+      setMode(null);
+      setResult(err.response?.data?.message ?? err.message);
+    }
+  };
+
+  const enrollMany = async () => {
+    const program = programs.find((p) => String(p.id) === nextProgram);
+    if (!program || busy) return;
+    let done = 0;
+    let skipped = 0;
+    let reason = "";
+    for (const [i, s] of selected.entries()) {
+      setBusy(`Enrolling ${i + 1} of ${selected.length}…`);
+      const record = recordOf(s);
+      if (!record) {
+        reason = `${s.full_name}: record not found`;
+        continue;
+      }
+      if (isOpenIn(record.studentId, program.id)) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        await saveEnrollment({
+          studentId: record.studentId,
+          programId: program.id,
+          fee: Number(program.price ?? 0),
+          enrolledOn: todayISO(),
+        });
+        done += 1;
+      } catch (err) {
+        reason = err.response?.data?.message ?? err.message;
+      }
+    }
+    setBusy("");
+    finish(`${done} enrolled${skipped ? `, ${skipped} already in it` : ""}${reason ? `. Some failed: ${reason}` : "."}`);
+  };
 
   const copyEmails = async () => {
     try {
@@ -160,9 +252,54 @@ export default function ProgressionPanel({ programs, filters }) {
           </div>
 
           {!visible.length && <p>No students in this list.</p>}
+
+          {visible.length > 0 && (
+            <div className="progression__enroll">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={allPicked}
+                  disabled={!!busy}
+                  onChange={() => setPicked(allPicked ? new Set() : new Set(visible.map((s) => s.id)))}
+                />
+                Select all ({selected.length} selected)
+              </label>
+              <span role="status">{result}</span>
+              <button type="button" disabled={!selected.length || !!busy} onClick={startEnroll}>
+                Enroll ({selected.length})
+              </button>
+            </div>
+          )}
+
+          {mode === "many" && selected.length > 0 && (
+            <div className="progression__enroll">
+              <select value={nextProgram} onChange={(e) => setNextProgram(e.target.value)} aria-label="Program to enroll in">
+                <option value="">Choose a program…</option>
+                {programs.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} (KSh {Number(p.price ?? 0).toLocaleString("en-KE")})
+                  </option>
+                ))}
+              </select>
+              <button type="button" disabled={!nextProgram || !!busy} onClick={enrollMany}>
+                {busy || `Enroll ${selected.length} student${selected.length === 1 ? "" : "s"}`}
+              </button>
+              <button type="button" disabled={!!busy} onClick={() => setMode(null)}>
+                Cancel
+              </button>
+              <small>Each student is charged the program price, with no payment recorded.</small>
+            </div>
+          )}
           <ul>
             {visible.map((s) => (
               <li key={s.id}>
+                <input
+                  type="checkbox"
+                  checked={picked.has(s.id)}
+                  disabled={!!busy}
+                  onChange={() => toggle(s.id)}
+                  aria-label={`Select ${s.full_name}`}
+                />
                 <span className="progression__avatar">
                   {s.full_name.charAt(0)}
                 </span>
@@ -177,6 +314,16 @@ export default function ProgressionPanel({ programs, filters }) {
             ))}
           </ul>
         </>
+      )}
+
+      {mode === "one" && selected[0] && recordOf(selected[0]) && (
+        <EnrollModal
+          student={recordOf(selected[0])}
+          programs={programs}
+          enrollments={everyRow}
+          onSave={enrollOne}
+          onClose={() => setMode(null)}
+        />
       )}
     </section>
   );

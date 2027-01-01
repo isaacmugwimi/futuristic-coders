@@ -237,3 +237,59 @@
     transition: none !important;
   }
 }
+
+/* ----- select and enroll ----- */
+.progression__enroll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #f8f7ff;
+  border: 1px solid #c4b5fd;
+  border-radius: 14px;
+}
+.progression__enroll label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-weight: 700;
+}
+.progression__enroll select {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 10px;
+  font: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.progression__enroll small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.progression input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: #6d28d9;
+}
+.analytics .progression__enroll button {
+  font-weight: 700;
+}
+.analytics .progression__enroll label + span + button {
+  color: #fff;
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+.analytics .progression__enroll select + button {
+  color: #fff;
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+.analytics .progression__enroll button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
