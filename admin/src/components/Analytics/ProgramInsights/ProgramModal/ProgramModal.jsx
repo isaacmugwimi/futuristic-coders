@@ -16,12 +16,18 @@ import StudentQuickView from "./StudentQuickView/StudentQuickView";
 import {
   certificateEligibility,
   listOf,
+  todayISO,
   toUiEnrollment,
 } from "@/src/data/students";
 import { useAllStudents } from "@/src/hooks/students/useStudentQueries";
-import { useIssueCertificate } from "@/src/hooks/students/useStudentMutation";
-// Use the same path as in StudentQuickView.jsx.
+import {
+  useEnrollStudent,
+  useIssueCertificate,
+} from "@/src/hooks/students/useStudentMutation";
+import { usePrograms } from "@/src/hooks/programs/useProgramQueries";
+// import EnrollModal from "@/src/components/EnrollmentsPage/EnrollModal/EnrollModal";
 import SendCertificateModal from "@/src/components/SendCertificateModal/SendCertificateModal";
+import EnrollModal from "@/src/components/Enrollment/EnrollModal/EnrollModal";
 
 const money = (v) => `KSh ${Number(v ?? 0).toLocaleString("en-KE")}`;
 const FILTERS = {
@@ -43,6 +49,15 @@ export default function ProgramModal({
 }) {
   const { data, isLoading, error } = useProgramStudents(program.id);
   const students = data?.data ?? [];
+  const everyRow = listOf(useAllStudents({ view: "enrollments" }).data).map(
+    (r) => toUiEnrollment(r, new Map()),
+  );
+  const programs = listOf(usePrograms().data).filter(
+    (p) => !p.status || p.status === "published",
+  );
+  const enroll = useEnrollStudent();
+  const [enrolling, setEnrolling] = useState(null); // null | "one" | "many"
+  const [nextProgram, setNextProgram] = useState("");
   // Full records add the email and certificate number to each row.
   const all = listOf(useAllStudents({ view: "enrollments" }).data)
     .map((r) =>
@@ -88,10 +103,15 @@ export default function ProgramModal({
 
   useEffect(() => {
     const onKey = (e) =>
-      e.key === "Escape" && !open && !sendList && !progress && onClose();
+      e.key === "Escape" &&
+      !open &&
+      !sendList &&
+      !progress &&
+      !enrolling &&
+      onClose();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, sendList, progress, onClose]);
+  }, [open, sendList, progress, enrolling, onClose]);
 
   const rows = students
     .filter(FILTERS[filter][1])
@@ -143,6 +163,67 @@ export default function ProgramModal({
     setProgress("");
     setResult(`${done} issued${failed ? `, ${failed} failed` : ""}.`);
   };
+  // Not allowed if they are already active or on hold in that program.
+  const isOpenIn = (studentId, programId) =>
+    everyRow.some(
+      (e) =>
+        e.studentId === studentId &&
+        String(e.programId) === String(programId) &&
+        (e.status === "active" || e.status === "on_hold"),
+    );
+  const saveEnrollment = ({ studentId, programId, fee, enrolledOn, payment }) =>
+    enroll.mutateAsync({
+      studentId,
+      data: {
+        programId,
+        agreedFee: fee,
+        enrolledOn,
+        ...(payment && { initialPayment: payment }),
+      },
+    });
+
+  const enrollOne = async (data) => {
+    try {
+      await saveEnrollment(data);
+      setResult("Student enrolled.");
+      setPicked(new Set());
+    } catch (err) {
+      setResult(err.response?.data?.message ?? err.message);
+    }
+    setEnrolling(null);
+  };
+
+  const enrollMany = async () => {
+    const chosenProgram = programs.find((p) => String(p.id) === nextProgram);
+    if (!chosenProgram || progress) return;
+    const list = records.filter(
+      (r) => !isOpenIn(r.studentId, chosenProgram.id),
+    );
+    let done = 0;
+    let reason = "";
+    for (const [i, r] of list.entries()) {
+      setProgress(`Enrolling ${i + 1} of ${list.length}…`);
+      try {
+        await saveEnrollment({
+          studentId: r.studentId,
+          programId: chosenProgram.id,
+          fee: Number(chosenProgram.price ?? 0),
+          enrolledOn: todayISO(),
+        });
+        done += 1;
+      } catch (err) {
+        reason = err.response?.data?.message ?? err.message;
+      }
+    }
+    const skipped = records.length - list.length;
+    setProgress("");
+    setResult(
+      `${done} enrolled${skipped ? `, ${skipped} already in it` : ""}${reason ? `. Some failed: ${reason}` : "."}`,
+    );
+    setEnrolling(null);
+    setPicked(new Set());
+  };
+
   const rate = program.students
     ? Math.round((program.completed / program.students) * 100)
     : 0;
@@ -283,6 +364,16 @@ export default function ProgramModal({
             <span role="status">{progress || result}</span>
             <button
               type="button"
+              disabled={!records.length || !!progress}
+              onClick={() => {
+                setResult("");
+                setEnrolling(records.length === 1 ? "one" : "many");
+              }}
+            >
+              Enroll ({records.length})
+            </button>
+            <button
+              type="button"
               onClick={issueSelected}
               disabled={!toIssue.length || !!progress}
             >
@@ -295,6 +386,42 @@ export default function ProgramModal({
             >
               Send certificates ({issued.length})
             </button>
+          </div>
+        )}
+
+        {enrolling === "many" && records.length > 0 && (
+          <div className="pp__enroll">
+            <select
+              value={nextProgram}
+              onChange={(e) => setNextProgram(e.target.value)}
+              aria-label="Program to enroll in"
+            >
+              <option value="">Choose a program…</option>
+              {programs.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title} ({money(p.price)})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="pp__go"
+              disabled={!nextProgram || !!progress}
+              onClick={enrollMany}
+            >
+              {progress || `Enroll ${records.length} students`}
+            </button>
+            <button
+              type="button"
+              disabled={!!progress}
+              onClick={() => setEnrolling(null)}
+            >
+              Cancel
+            </button>
+            <small>
+              Each student is charged the program price, with no payment
+              recorded.
+            </small>
           </div>
         )}
 
@@ -379,6 +506,19 @@ export default function ProgramModal({
           students={sendList}
           initialIds={sendList.map((r) => r.id)}
           onClose={() => setSendList(null)}
+        />
+      )}
+      {enrolling === "one" && records[0] && (
+        <EnrollModal
+          student={{
+            studentId: records[0].studentId,
+            fullName: records[0].fullName,
+            studentNo: records[0].studentNo,
+          }}
+          programs={programs}
+          enrollments={everyRow}
+          onSave={enrollOne}
+          onClose={() => setEnrolling(null)}
         />
       )}
       {open && (

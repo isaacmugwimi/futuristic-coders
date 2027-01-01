@@ -406,3 +406,52 @@
     transition: none;
   }
 }
+
+/* ----- enroll several ----- */
+.pp__enroll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: #f1edff;
+  border: 1px solid #c4b5fd;
+  border-radius: 12px;
+}
+.pp__enroll select {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #dfe1ee;
+  border-radius: 10px;
+}
+.pp__enroll button {
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 700;
+  background: #fff;
+  border: 1px solid #dfe1ee;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.pp__enroll .pp__go {
+  color: #fff;
+  background: #6d3ff0;
+  border-color: #6d3ff0;
+}
+.pp__enroll button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pp__enroll small {
+  flex-basis: 100%;
+  color: #55607f;
+}
+
+/* keep phone numbers on one line */
+.pp {
+  --cols: minmax(0, 1.4fr) 130px minmax(0, 1.5fr) minmax(0, 1.1fr) 64px 100px
+    18px;
+}
