@@ -129,7 +129,9 @@
   border: 1px solid transparent;
   border-radius: 12px;
   cursor: pointer;
-  transition: background-color 0.15s, box-shadow 0.15s;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .sm-btn--primary {
@@ -784,6 +786,174 @@ select.sm-input {
   .sm-overlay,
   .sm-dialog,
   .sm-toast {
+    animation: none;
+  }
+}
+
+/* ================= premium look ================= */
+.sm-overlay {
+  background: rgba(9, 14, 38, 0.65);
+  backdrop-filter: blur(8px);
+}
+.sm-dialog {
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 40px 90px rgba(20, 10, 80, 0.5);
+  animation: sm-rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+/* banner header: stays on top while the body scrolls */
+.sm-dialog__header {
+  position: relative;
+  align-items: center;
+  padding: 28px 28px 26px;
+  color: #fff;
+  border: 0;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(20, 192, 255, 0.6), transparent 45%),
+    radial-gradient(
+      circle at 70% 150%,
+      rgba(236, 72, 153, 0.5),
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(139, 92, 246, 0.85),
+      transparent 55%
+    ),
+    #090e26;
+}
+.sm-dialog__header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, #14c0ff, #a855f7, #ec4899, #14c0ff);
+  background-size: 300% 100%;
+  animation: sm-flow 5s linear infinite;
+}
+.sm-dialog__title {
+  font-size: 1.5rem;
+}
+.sm-dialog__subtitle {
+  color: rgba(255, 255, 255, 0.78);
+}
+.sm-dialog__close {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  transition: transform 0.25s;
+}
+.sm-dialog__close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.28);
+  transform: rotate(90deg);
+}
+.sm-dialog__body {
+  padding: 22px 24px;
+  background: #f4f5fc;
+}
+.sm-dialog__footer {
+  background: #fff;
+}
+
+/* each form section and profile block sits in its own card */
+.sm-form {
+  gap: 16px;
+}
+.sm-form > * :is(h3) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5b21b6;
+  border-bottom-color: #ede9fe;
+}
+.sm-form h3::before {
+  content: "";
+  width: 6px;
+  height: 16px;
+  border-radius: 99px;
+  background: linear-gradient(#14c0ff, #8b5cf6);
+}
+.sm-form > section,
+.sm-form > fieldset,
+.sm-form > div:has(> h3),
+.sm-section {
+  margin: 0;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e6e8f5;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(40, 30, 110, 0.05);
+}
+.sm-input {
+  border-radius: 12px;
+  background-color: #fbfbff;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.sm-input:focus-visible {
+  border-color: #8b5cf6;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18);
+}
+
+.sm-profile {
+  gap: 16px;
+}
+.sm-profile__head {
+  padding: 18px;
+  background: linear-gradient(110deg, #f1ecff, #e9f8ff);
+  border-radius: 18px;
+}
+.sm-avatar--lg {
+  color: #fff;
+  background: linear-gradient(135deg, #14c0ff, #8b5cf6);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 10px 22px rgba(100, 80, 230, 0.4);
+}
+.sm-info {
+  transition: background 0.2s;
+}
+.sm-info:hover {
+  background: #f8f6ff;
+}
+.sm-info dt {
+  color: #6d28d9;
+}
+.sm-pay {
+  background: #fff;
+  border: 1px solid #e6e8f5;
+}
+.sm-notes {
+  background: #fff;
+  border-left: 4px solid #8b5cf6;
+}
+.sm-btn--primary:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes sm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.9);
+  }
+}
+@keyframes sm-flow {
+  to {
+    background-position: 300% 0;
+  }
+}
+@media (max-width: 560px) {
+  .sm-dialog__header {
+    padding: 20px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-dialog,
+  .sm-dialog__header::after {
     animation: none;
   }
 }
